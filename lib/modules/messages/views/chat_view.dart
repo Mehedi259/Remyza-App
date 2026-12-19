@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
-import '../../../../core/utils/snackbar_helper.dart';
 import '../../billing/widgets/billing_ui.dart';
 import '../../billing/widgets/composer_billing_note.dart';
 import '../../../../shared/widgets/chat_bubble.dart';
@@ -216,70 +215,6 @@ class ChatView extends GetView<ChatController> {
               }),
             ),
 
-            // AI Suggestion Box
-            Obx(() {
-              final suggestion = controller.aiSuggestion.value;
-              if (suggestion == null || !controller.showComposer.value) {
-                return const SizedBox.shrink();
-              }
-              return Container(
-                margin: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEEF2F6),
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
-                ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.auto_awesome,
-                      size: 16.r,
-                      color: const Color(0xFF6366F1),
-                    ),
-                    SizedBox(width: 8.w),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'AI Suggests:',
-                            style: TextStyle(
-                              fontSize: 11.sp,
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF2563EB),
-                              fontFamily: 'Inter',
-                            ),
-                          ),
-                          SizedBox(height: 2.h),
-                          Text(
-                            suggestion,
-                            style: TextStyle(
-                              fontSize: 13.sp,
-                              color: const Color(0xFF374151),
-                              fontFamily: 'Inter',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    TextButton(
-                      onPressed: controller.useSuggestion,
-                      child: Text(
-                        'Use',
-                        style: TextStyle(
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF2563EB),
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-
             // Manual replies remain available from the conversation menu.
             Obx(
               () => controller.showComposer.value
@@ -304,30 +239,6 @@ class ChatView extends GetView<ChatController> {
                           ComposerBillingNote(isDemo: controller.isDemo.value),
                           Row(
                             children: [
-                              // Spark button (AI Assist)
-                              InkWell(
-                                onTap: () {
-                                  controller.aiSuggestion.value =
-                                      "Let's schedule a call tomorrow at 2:00 PM EST.";
-                                  SnackbarHelper.showSuccess(
-                                    'AI generated a reply suggestion!',
-                                  );
-                                },
-                                borderRadius: BorderRadius.circular(20.r),
-                                child: Container(
-                                  padding: EdgeInsets.all(10.r),
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFEEF2F6),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Icon(
-                                    Icons.auto_awesome,
-                                    size: 20.r,
-                                    color: const Color(0xFF2563EB),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 8.w),
                               // Input field
                               Expanded(
                                 child: Container(

@@ -1,17 +1,27 @@
 import 'package:get/get.dart';
 import '../../../core/interfaces/i_leads_repository.dart';
+import '../../../core/interfaces/i_messages_repository.dart';
 import '../../../core/interfaces/i_notification_repository.dart';
 import '../../../core/services/credits_service.dart';
 import '../../../core/services/session_service.dart';
+import '../../../data/models/conversation_model.dart';
 
 class HomeController extends GetxController {
+  /// How many conversations the Recent Activity feed shows.
+  static const recentActivityLimit = 3;
+
   final ILeadsRepository _leads = Get.find<ILeadsRepository>();
+  final IMessagesRepository _messages = Get.find<IMessagesRepository>();
   final INotificationRepository _notifications =
       Get.find<INotificationRepository>();
   final SessionService _session = Get.find<SessionService>();
 
   final Rx<LeadStats> stats = const LeadStats().obs;
   final RxInt unreadNotifications = 0.obs;
+
+  /// Latest conversations, newest first (the inbox is ordered that way).
+  final RxList<ConversationModel> recentActivity = <ConversationModel>[].obs;
+  final RxBool recentActivityLoading = true.obs;
 
   String get greeting {
     final hour = DateTime.now().hour;
@@ -37,6 +47,7 @@ class HomeController extends GetxController {
     await Future.wait([
       if (_session.user.value == null) _session.loadMe(),
       _loadStats(),
+      _loadRecentActivity(),
       loadUnreadCount(),
       if (Get.isRegistered<CreditsService>())
         Get.find<CreditsService>().refreshAll(),
@@ -48,6 +59,17 @@ class HomeController extends GetxController {
       stats.value = await _leads.getStats();
     } catch (e) {
       Get.log('Error loading lead stats: $e');
+    }
+  }
+
+  Future<void> _loadRecentActivity() async {
+    try {
+      final page = await _messages.getConversations();
+      recentActivity.assignAll(page.results.take(recentActivityLimit));
+    } catch (e) {
+      Get.log('Error loading recent activity: $e');
+    } finally {
+      recentActivityLoading.value = false;
     }
   }
 

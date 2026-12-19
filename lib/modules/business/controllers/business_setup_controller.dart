@@ -64,19 +64,20 @@ class BusinessSetupController {
 
   /// Dropdown label → backend code. Sent.dm/TCR codes are not confirmed by
   /// the backend code; adjust here if the provider rejects them.
+  ///
+  /// Each map must be one-to-one: the backend stores only the code, and a
+  /// saved profile is shown again by looking the code up, so two labels for
+  /// one code would come back as the first of them.
   static const entityTypes = {
-    'Corporation (C-Corp / S-Corp)': 'PRIVATE_PROFIT',
-    'Limited Liability Company (LLC)': 'PRIVATE_PROFIT',
+    'Private Company (LLC, Corporation, Partnership)': 'PRIVATE_PROFIT',
     'Sole Proprietorship': 'SOLE_PROPRIETOR',
-    'Partnership': 'PRIVATE_PROFIT',
     'Nonprofit': 'NON_PROFIT',
   };
   static const verticals = {
     'B2B SaaS / Enterprise Software': 'TECHNOLOGY',
-    'Consumer Services': 'PROFESSIONAL',
+    'Professional & Consumer Services / Other': 'PROFESSIONAL',
     'Real Estate': 'REAL_ESTATE',
     'Retail': 'RETAIL',
-    'Other': 'PROFESSIONAL',
   };
   static const optInMethods = {
     'web (Web Form)': 'web',
@@ -85,9 +86,8 @@ class BusinessSetupController {
     'Text Message': 'subscriber_initiated',
   };
   static const usUseCases = {
-    'Customer Care': 'CUSTOMER_CARE',
+    'Customer Care & Appointment Reminders': 'CUSTOMER_CARE',
     'Account Notifications': 'ACCOUNT_NOTIFICATION',
-    'Appointment Reminders': 'CUSTOMER_CARE',
     'Marketing': 'MARKETING',
     'Mixed': 'MIXED',
   };

@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:remyza/core/constants/custom_assets.dart';
+import 'package:go_router/go_router.dart';
+import '../../../data/models/conversation_model.dart';
 import 'feed_item.dart';
 
+/// The latest conversations from the inbox, newest first.
 class ActivityFeed extends StatelessWidget {
-  const ActivityFeed({super.key});
+  final List<ConversationModel> items;
+  final bool isLoading;
+
+  const ActivityFeed({super.key, required this.items, this.isLoading = false});
 
   @override
   Widget build(BuildContext context) {
@@ -24,30 +29,54 @@ class ActivityFeed extends StatelessWidget {
             ),
           ),
           SizedBox(height: 12.h),
-          Column(
-            spacing: 8.h,
-            children: const [
-              FeedItem(
-                imagePath: CustomAssets.recentActivityProfile1,
-                name: 'Alex Mercer',
-                time: 'Just now',
-                message: "I'm interested in learning more about the pricing plans.",
-              ),
-              FeedItem(
-                imagePath: CustomAssets.recentActivityProfile2,
-                name: 'Sarah Jenkins',
-                time: '12 mins ago',
-                message: "Thanks, the AI response was perfectly timed!",
-              ),
-              FeedItem(
-                imagePath: CustomAssets.recentActivitySystemAutoReply,
-                name: 'System Auto-Reply',
-                time: '1 hr ago',
-                message: "Follow-up sequence initiated for 5 cold leads.",
-              ),
-            ],
-          ),
+          if (isLoading && items.isEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 16.h),
+              child: const Center(child: CircularProgressIndicator()),
+            )
+          else if (items.isEmpty)
+            _empty()
+          else
+            Column(
+              spacing: 8.h,
+              children: [
+                for (final c in items)
+                  FeedItem(
+                    initials: c.initials,
+                    avatarColor: c.avatarColor,
+                    name: c.name,
+                    time: c.time,
+                    message: c.lastMessage.isEmpty
+                        ? 'No messages yet'
+                        : c.lastMessage,
+                    onTap: () => context.push('/chat/${c.id}'),
+                  ),
+              ],
+            ),
         ],
+      ),
+    );
+  }
+
+  Widget _empty() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(16.w),
+      decoration: ShapeDecoration(
+        color: const Color(0xFFF8FAFC),
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(width: 1, color: Color(0xFFE2E8F0)),
+          borderRadius: BorderRadius.circular(8.r),
+        ),
+      ),
+      child: Text(
+        'No activity yet. Messages from your leads will show up here.',
+        style: TextStyle(
+          color: const Color(0xFF64748B),
+          fontSize: 14.sp,
+          fontFamily: 'Inter',
+          height: 1.43,
+        ),
       ),
     );
   }

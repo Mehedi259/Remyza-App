@@ -2,46 +2,57 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FeedItem extends StatelessWidget {
-  final String imagePath;
+  final String initials;
+  final Color avatarColor;
   final String name;
   final String time;
   final String message;
+  final VoidCallback? onTap;
 
   const FeedItem({
     super.key,
-    required this.imagePath,
+    required this.initials,
+    required this.avatarColor,
     required this.name,
     required this.time,
     required this.message,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(12.w),
-      decoration: ShapeDecoration(
-        color: Colors.white,
-        shape: RoundedRectangleBorder(
-          side: const BorderSide(width: 1, color: Color(0xFFC4C5D9)),
-          borderRadius: BorderRadius.circular(8.r),
-        ),
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(width: 1, color: Color(0xFFC4C5D9)),
+        borderRadius: BorderRadius.circular(8.r),
       ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(onTap: onTap, child: _content()),
+    );
+  }
+
+  Widget _content() {
+    return Padding(
+      padding: EdgeInsets.all(12.w),
       child: Row(
         spacing: 16.w,
         children: [
           Container(
             width: 48.w,
             height: 48.w,
-            clipBehavior: Clip.antiAlias,
-            decoration: ShapeDecoration(
-              image: DecorationImage(
-                image: AssetImage(imagePath),
-                fit: BoxFit.fill,
-              ),
-              shape: RoundedRectangleBorder(
-                side: const BorderSide(width: 1, color: Colors.blueAccent),
-                borderRadius: BorderRadius.circular(9999.r),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: avatarColor,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              initials,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16.sp,
+                fontFamily: 'Inter',
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -92,4 +103,3 @@ class FeedItem extends StatelessWidget {
     );
   }
 }
-

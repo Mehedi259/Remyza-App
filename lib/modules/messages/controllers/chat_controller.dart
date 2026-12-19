@@ -32,10 +32,6 @@ class ChatController extends GetxController {
 
   /// The trial demo lead: sends go through the demo endpoint (own phone only).
   final RxBool isDemo = false.obs;
-  // TODO(api): no reply-suggestion endpoint; the suggestion is local.
-  final RxnString aiSuggestion = RxnString(
-    'Schedule a brief demo call for tomorrow at 2 PM',
-  );
 
   final TextEditingController messageInputController = TextEditingController();
   final ScrollController scrollController = ScrollController();
@@ -173,13 +169,6 @@ class ChatController extends GetxController {
     isAiAutoReplyEnabled.value = enabled;
     // TODO(api): per-conversation AI toggle is local only.
     await _repository.toggleAiAutoReply(conversationId, enabled);
-  }
-
-  void useSuggestion() {
-    if (aiSuggestion.value != null) {
-      messageInputController.text = aiSuggestion.value!;
-      aiSuggestion.value = null; // Clear suggestion once used
-    }
   }
 
   /// Polls the newest page; reloads when a new message arrived.

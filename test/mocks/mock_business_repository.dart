@@ -9,7 +9,10 @@ class MockBusinessRepository implements IBusinessRepository {
   Future<List<LookupItem>> getBusinessTypes() async => const [];
 
   @override
-  Future<List<LookupItem>> getIndustries() async => const [];
+  Future<List<LookupItem>> getIndustries() async => const [
+    LookupItem(id: 1, name: 'Software & Technology'),
+    LookupItem(id: 2, name: 'Real Estate'),
+  ];
 
   @override
   Future<BusinessProfileModel> setupProfile(

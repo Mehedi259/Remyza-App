@@ -82,7 +82,12 @@ class HomeView extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 24.h),
-                const ActivityFeed(),
+                Obx(
+                  () => ActivityFeed(
+                    items: controller.recentActivity.toList(),
+                    isLoading: controller.recentActivityLoading.value,
+                  ),
+                ),
               ],
             ),
           ),

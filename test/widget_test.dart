@@ -178,7 +178,7 @@ void main() {
     )) {
       field.controller.text = switch (field.label) {
         'COUNTRY' => 'United States',
-        'BUSINESS TYPE' => 'Corporation (C-Corp / S-Corp)',
+        'BUSINESS TYPE' => 'Private Company (LLC, Corporation, Partnership)',
         'INDUSTRY' => 'Software & Technology',
         'WEBSITE' => 'https://example.com',
         'BUSINESS EMAIL' => 'hello@example.com',
@@ -202,7 +202,7 @@ void main() {
             .text(
               label == 'INDUSTRY'
                   ? 'Software & Technology'
-                  : 'Corporation (C-Corp / S-Corp)',
+                  : 'Private Company (LLC, Corporation, Partnership)',
             )
             .last,
       );
@@ -223,7 +223,7 @@ void main() {
       final fields = <String, String>{
         'businessName': 'Example Studio',
         'country': 'United States',
-        'businessType': 'Corporation (C-Corp / S-Corp)',
+        'businessType': 'Private Company (LLC, Corporation, Partnership)',
         'industry': 'Software & Technology',
         'description': 'Customer messaging software',
         'website': 'https://example.com',
@@ -247,7 +247,7 @@ void main() {
         'optInUrl': 'https://example.com/contact',
         'optInDescription': 'Optional unchecked consent on our contact form.',
         'useCase': 'Customer care',
-        'usUseCase': 'Customer Care',
+        'usUseCase': 'Customer Care & Appointment Reminders',
         'dailyVolume': '1000',
         'sample1': 'Thanks for contacting us. Reply STOP to opt out.',
         'sample2': 'Your appointment is tomorrow. Reply STOP to opt out.',
@@ -314,6 +314,7 @@ void main() {
               .submitted!;
       expect(submitted['name'], 'Example Studio');
       expect(submitted['sentdm_entity_type'], 'PRIVATE_PROFIT');
+      expect(submitted['industry'], 1);
       expect(submitted['sentdm_opt_in_method'], 'web');
       expect(submitted['sentdm_messaging_use_case_us'], 'CUSTOMER_CARE');
       expect(submitted['sentdm_expected_daily_volume'], 1000);

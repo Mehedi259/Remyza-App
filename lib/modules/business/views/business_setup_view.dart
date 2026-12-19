@@ -446,23 +446,15 @@ class _BusinessSetupViewState extends State<BusinessSetupView> {
         required: false,
         options: _data.businessTypes.map((t) => t.name).toList(),
       ),
-    _field(
-      'industry',
-      'INDUSTRY',
-      hint: 'Select industry',
-      required: _data.industries.isNotEmpty,
-      options: _data.industries.isNotEmpty
-          ? _data.industries.map((t) => t.name).toList()
-          : const [
-              'Software & Technology',
-              'Real Estate',
-              'Retail & E-commerce',
-              'Professional Services',
-              'Healthcare',
-              'Education',
-              'Other',
-            ],
-    ),
+    // Only the backend's industries can be saved (the payload sends their
+    // ids), so the field is hidden until the backend returns some.
+    if (_data.industries.isNotEmpty)
+      _field(
+        'industry',
+        'INDUSTRY',
+        hint: 'Select industry',
+        options: _data.industries.map((t) => t.name).toList(),
+      ),
     _field(
       'description',
       'DESCRIPTION',

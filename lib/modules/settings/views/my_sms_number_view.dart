@@ -122,66 +122,68 @@ class MySmsNumberView extends StatelessWidget {
                               ),
                             ),
                           ),
-                          SizedBox(width: 12.w),
-                          GestureDetector(
-                            onTap: () {
-                              if (!controller.isAssigned) {
-                                SnackbarHelper.showError(
-                                  'Your SMS number has not been assigned yet.',
+                          if (controller.isAssigned) ...[
+                            SizedBox(width: 12.w),
+                            GestureDetector(
+                              onTap: () {
+                                if (!controller.isAssigned) {
+                                  SnackbarHelper.showError(
+                                    'Your SMS number has not been assigned yet.',
+                                  );
+                                  return;
+                                }
+                                Clipboard.setData(
+                                  ClipboardData(text: phoneNumber),
                                 );
-                                return;
-                              }
-                              Clipboard.setData(
-                                ClipboardData(text: phoneNumber),
-                              );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.check_circle_rounded,
-                                        color: const Color(0xFF0249AA),
-                                        size: 20.r,
-                                      ),
-                                      SizedBox(width: 10.w),
-                                      Text(
-                                        'SMS number copied to clipboard!',
-                                        style: TextStyle(
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.check_circle_rounded,
                                           color: const Color(0xFF0249AA),
-                                          fontSize: 14.sp,
-                                          fontFamily: 'Inter',
-                                          fontWeight: FontWeight.w500,
+                                          size: 20.r,
                                         ),
-                                      ),
-                                    ],
+                                        SizedBox(width: 10.w),
+                                        Text(
+                                          'SMS number copied to clipboard!',
+                                          style: TextStyle(
+                                            color: const Color(0xFF0249AA),
+                                            fontSize: 14.sp,
+                                            fontFamily: 'Inter',
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    backgroundColor: const Color(0xFFEFF6FF),
+                                    behavior: SnackBarBehavior.floating,
+                                    margin: EdgeInsets.all(16.r),
+                                    elevation: 4,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10.r),
+                                    ),
+                                    duration: const Duration(seconds: 2),
                                   ),
-                                  backgroundColor: const Color(0xFFEFF6FF),
-                                  behavior: SnackBarBehavior.floating,
-                                  margin: EdgeInsets.all(16.r),
-                                  elevation: 4,
+                                );
+                              },
+                              child: Container(
+                                width: 34.r,
+                                height: 34.r,
+                                decoration: ShapeDecoration(
+                                  color: const Color(0xFFE8ECFF),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10.r),
                                   ),
-                                  duration: const Duration(seconds: 2),
                                 ),
-                              );
-                            },
-                            child: Container(
-                              width: 34.r,
-                              height: 34.r,
-                              decoration: ShapeDecoration(
-                                color: const Color(0xFFE8ECFF),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10.r),
+                                child: Icon(
+                                  Icons.copy_rounded,
+                                  color: const Color(0xFF0249AA),
+                                  size: 16.r,
                                 ),
-                              ),
-                              child: Icon(
-                                Icons.copy_rounded,
-                                color: const Color(0xFF0249AA),
-                                size: 16.r,
                               ),
                             ),
-                          ),
+                          ],
                         ],
                       ),
                       SizedBox(height: 12.h),
@@ -216,10 +218,7 @@ class MySmsNumberView extends StatelessWidget {
 
                       // Detail description
                       Text(
-                        controller.isActive ||
-                                (controller.number.value?.message ?? '').isEmpty
-                            ? 'This is your dedicated Chesera SMS number. Share it to automatically capture leads.'
-                            : controller.number.value!.message,
+                        controller.statusMessage,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: const Color(0xFF64748B),
@@ -269,121 +268,127 @@ class MySmsNumberView extends StatelessWidget {
                 ),
                 SizedBox(height: 24.h),
 
-                // QR Code section card
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(16.r),
-                  decoration: ShapeDecoration(
-                    color: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16.r),
+                // QR code and number change only apply once a number exists.
+                if (controller.isAssigned) ...[
+                  // QR Code section card
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(16.r),
+                    decoration: ShapeDecoration(
+                      color: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16.r),
+                      ),
+                      shadows: const [
+                        BoxShadow(
+                          color: Color(0x19000000),
+                          blurRadius: 6,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
                     ),
-                    shadows: const [
-                      BoxShadow(
-                        color: Color(0x19000000),
-                        blurRadius: 6,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        'QR Code',
-                        style: TextStyle(
-                          color: const Color(0xFF0F172A),
-                          fontSize: 13.sp,
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      SizedBox(height: 16.h),
-                      Container(
-                        width: 140.r,
-                        height: 140.r,
-                        decoration: ShapeDecoration(
-                          color: const Color(0xFFF8F9FC),
-                          shape: RoundedRectangleBorder(
-                            side: BorderSide(
-                              width: 2.r,
-                              color: const Color(0xFFE2E8F0),
-                            ),
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                        ),
-                        child: Center(
-                          child: qr != null
-                              ? Padding(
-                                  padding: EdgeInsets.all(8.r),
-                                  child: Image.memory(qr, fit: BoxFit.contain),
-                                )
-                              : Icon(
-                                  Icons.qr_code_2_rounded,
-                                  color: const Color(0xFFCBD5E1),
-                                  size: 100.r,
-                                ),
-                        ),
-                      ),
-                      SizedBox(height: 16.h),
-                      GestureDetector(
-                        // TODO(api): saving the QR image needs a file/share
-                        // plugin; for now the QR link is copied.
-                        onTap: () {
-                          final payload = controller.number.value?.qrPayload;
-                          if (payload == null) {
-                            SnackbarHelper.showError(
-                              'QR code is not available yet.',
-                            );
-                            return;
-                          }
-                          Clipboard.setData(ClipboardData(text: payload));
-                          SnackbarHelper.showSuccess(
-                            'QR link copied to clipboard!',
-                          );
-                        },
-                        child: Text(
-                          'Copy QR Link',
+                    child: Column(
+                      children: [
+                        Text(
+                          'QR Code',
                           style: TextStyle(
-                            color: const Color(0xFF0249AA),
+                            color: const Color(0xFF0F172A),
                             fontSize: 13.sp,
                             fontFamily: 'Inter',
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        SizedBox(height: 16.h),
+                        Container(
+                          width: 140.r,
+                          height: 140.r,
+                          decoration: ShapeDecoration(
+                            color: const Color(0xFFF8F9FC),
+                            shape: RoundedRectangleBorder(
+                              side: BorderSide(
+                                width: 2.r,
+                                color: const Color(0xFFE2E8F0),
+                              ),
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                          ),
+                          child: Center(
+                            child: qr != null
+                                ? Padding(
+                                    padding: EdgeInsets.all(8.r),
+                                    child: Image.memory(
+                                      qr,
+                                      fit: BoxFit.contain,
+                                    ),
+                                  )
+                                : Icon(
+                                    Icons.qr_code_2_rounded,
+                                    color: const Color(0xFFCBD5E1),
+                                    size: 100.r,
+                                  ),
+                          ),
+                        ),
+                        SizedBox(height: 16.h),
+                        GestureDetector(
+                          // TODO(api): saving the QR image needs a file/share
+                          // plugin; for now the QR link is copied.
+                          onTap: () {
+                            final payload = controller.number.value?.qrPayload;
+                            if (payload == null) {
+                              SnackbarHelper.showError(
+                                'QR code is not available yet.',
+                              );
+                              return;
+                            }
+                            Clipboard.setData(ClipboardData(text: payload));
+                            SnackbarHelper.showSuccess(
+                              'QR link copied to clipboard!',
+                            );
+                          },
+                          child: Text(
+                            'Copy QR Link',
+                            style: TextStyle(
+                              color: const Color(0xFF0249AA),
+                              fontSize: 13.sp,
+                              fontFamily: 'Inter',
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 24.h),
+
+                  // Change Number Button
+                  GestureDetector(
+                    onTap: () => _showChangeNumberDialog(context),
+                    child: Container(
+                      width: double.infinity,
+                      height: 50.h,
+                      decoration: ShapeDecoration(
+                        shape: RoundedRectangleBorder(
+                          side: BorderSide(
+                            width: 1.r,
+                            color: const Color(0xFFEF4444),
+                          ),
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Change Number',
+                          style: TextStyle(
+                            color: const Color(0xFFEF4444),
+                            fontSize: 16.sp,
+                            fontFamily: 'Inter',
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 24.h),
-
-                // Change Number Button
-                GestureDetector(
-                  onTap: () => _showChangeNumberDialog(context),
-                  child: Container(
-                    width: double.infinity,
-                    height: 50.h,
-                    decoration: ShapeDecoration(
-                      shape: RoundedRectangleBorder(
-                        side: BorderSide(
-                          width: 1.r,
-                          color: const Color(0xFFEF4444),
-                        ),
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                    ),
-                    child: Center(
-                      child: Text(
-                        'Change Number',
-                        style: TextStyle(
-                          color: const Color(0xFFEF4444),
-                          fontSize: 16.sp,
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
                     ),
                   ),
-                ),
+                ],
                 SizedBox(height: 80.h),
               ],
             ),

@@ -45,6 +45,7 @@ import '../interfaces/i_messages_repository.dart';
 import '../constants/app_routes.dart';
 import '../services/session_service.dart';
 import 'auth_guard.dart';
+import 'session_scope.dart';
 
 class AppRouter {
   static final router = GoRouter(
@@ -102,6 +103,7 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) {
+          SessionScope.ensureFresh();
           SettingsBinding().dependencies();
           MessagesBinding().dependencies();
           LeadsBinding().dependencies();

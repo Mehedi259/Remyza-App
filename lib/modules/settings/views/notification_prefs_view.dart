@@ -9,23 +9,6 @@ class NotificationPrefsView extends GetView<NotificationsPrefController> {
 
   @override
   Widget build(BuildContext context) {
-    // Check if all options are enabled to determine the master switch value
-    bool isAllToggled(NotificationsPrefController c) {
-      return c.isPushEnabled.value &&
-          c.isEmailEnabled.value &&
-          c.isSmsEnabled.value &&
-          c.isLeadAlertsEnabled.value &&
-          c.isWeeklyDigestEnabled.value;
-    }
-
-    void toggleAll(NotificationsPrefController c, bool value) {
-      c.togglePush(value);
-      c.toggleEmail(value);
-      c.toggleSms(value);
-      c.toggleLeadAlerts(value);
-      c.toggleWeeklyDigest(value);
-    }
-
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
@@ -70,17 +53,14 @@ class NotificationPrefsView extends GetView<NotificationsPrefController> {
           children: [
             // All Notifications master card
             Obx(() {
-              final masterValue = isAllToggled(controller);
+              final masterValue = controller.isAllEnabled.value;
               return Container(
                 width: double.infinity,
                 padding: EdgeInsets.all(16.r),
                 decoration: ShapeDecoration(
                   color: Colors.white,
                   shape: RoundedRectangleBorder(
-                    side: const BorderSide(
-                      width: 1,
-                      color: Color(0xFFF1F5F9),
-                    ),
+                    side: const BorderSide(width: 1, color: Color(0xFFF1F5F9)),
                     borderRadius: BorderRadius.circular(16.r),
                   ),
                   shadows: const [
@@ -88,7 +68,7 @@ class NotificationPrefsView extends GetView<NotificationsPrefController> {
                       color: Color(0x0F000000),
                       blurRadius: 6,
                       offset: Offset(0, 1),
-                    )
+                    ),
                   ],
                 ),
                 child: Row(
@@ -122,7 +102,7 @@ class NotificationPrefsView extends GetView<NotificationsPrefController> {
                     ),
                     Switch(
                       value: masterValue,
-                      onChanged: (value) => toggleAll(controller, value),
+                      onChanged: controller.toggleAll,
                       activeThumbColor: Colors.white,
                       activeTrackColor: const Color(0xFF22C55E),
                     ),
@@ -155,45 +135,58 @@ class NotificationPrefsView extends GetView<NotificationsPrefController> {
                     color: Color(0x0F000000),
                     blurRadius: 6,
                     offset: Offset(0, 1),
-                  )
+                  ),
                 ],
               ),
               child: Column(
                 children: [
-                  Obx(() => _buildNotificationRow(
-                        title: 'Push Notifications',
-                        description: 'Receive real-time push updates on your device.',
-                        value: controller.isPushEnabled.value,
-                        onChanged: controller.togglePush,
-                      )),
+                  Obx(
+                    () => _buildNotificationRow(
+                      title: 'Push Notifications',
+                      description:
+                          'Receive real-time push updates on your device.',
+                      value: controller.isPushEnabled.value,
+                      onChanged: controller.togglePush,
+                    ),
+                  ),
                   const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                  Obx(() => _buildNotificationRow(
-                        title: 'Email Alerts',
-                        description: 'Receive digests and status updates.',
-                        value: controller.isEmailEnabled.value,
-                        onChanged: controller.toggleEmail,
-                      )),
+                  Obx(
+                    () => _buildNotificationRow(
+                      title: 'Email Alerts',
+                      description: 'Receive digests and status updates.',
+                      value: controller.isEmailEnabled.value,
+                      onChanged: controller.toggleEmail,
+                    ),
+                  ),
                   const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                  Obx(() => _buildNotificationRow(
-                        title: 'SMS Text Alerts',
-                        description: 'Receive critical updates via SMS.',
-                        value: controller.isSmsEnabled.value,
-                        onChanged: controller.toggleSms,
-                      )),
+                  Obx(
+                    () => _buildNotificationRow(
+                      title: 'SMS Text Alerts',
+                      description: 'Receive critical updates via SMS.',
+                      value: controller.isSmsEnabled.value,
+                      onChanged: controller.toggleSms,
+                    ),
+                  ),
                   const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                  Obx(() => _buildNotificationRow(
-                        title: 'Instant Lead Alerts',
-                        description: 'Get notified immediately when a new lead is captured.',
-                        value: controller.isLeadAlertsEnabled.value,
-                        onChanged: controller.toggleLeadAlerts,
-                      )),
+                  Obx(
+                    () => _buildNotificationRow(
+                      title: 'Instant Lead Alerts',
+                      description:
+                          'Get notified immediately when a new lead is captured.',
+                      value: controller.isLeadAlertsEnabled.value,
+                      onChanged: controller.toggleLeadAlerts,
+                    ),
+                  ),
                   const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                  Obx(() => _buildNotificationRow(
-                        title: 'Weekly Performance Digest',
-                        description: 'Receive weekly summarised performance reports.',
-                        value: controller.isWeeklyDigestEnabled.value,
-                        onChanged: controller.toggleWeeklyDigest,
-                      )),
+                  Obx(
+                    () => _buildNotificationRow(
+                      title: 'Weekly Performance Digest',
+                      description:
+                          'Receive weekly summarised performance reports.',
+                      value: controller.isWeeklyDigestEnabled.value,
+                      onChanged: controller.toggleWeeklyDigest,
+                    ),
+                  ),
                 ],
               ),
             ),

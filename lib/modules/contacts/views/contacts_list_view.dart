@@ -34,33 +34,30 @@ class ContactsListView extends GetView<ContactsListController> {
           children: [
             // Upper Actions Row (Add Manually, Upload CSV, Auto-Capture)
             Padding(
-              padding: EdgeInsets.fromLTRB(26.w, 8.h, 0, 24.h),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildActionButton(
-                      icon: Icons.person_add_alt_1_outlined,
-                      label: 'Add Manually',
-                      color: const Color(0xFF2563EB),
-                      onTap: () => context.push(AppRoutes.contactForm),
-                    ),
-                    SizedBox(width: 8.w),
-                    _buildActionButton(
-                      icon: Icons.file_upload_outlined,
-                      label: 'Upload CSV',
-                      color: const Color(0xFF2563EB),
-                      onTap: () => context.push(AppRoutes.importContacts),
-                    ),
-                    SizedBox(width: 8.w),
-                    _buildActionButton(
-                      icon: Icons.bolt_outlined,
-                      label: 'Auto-Capture',
-                      color: const Color(0xFF9B51E0),
-                      onTap: () => context.push(AppRoutes.autoCapture),
-                    ),
-                  ],
-                ),
+              padding: EdgeInsets.fromLTRB(26.w, 8.h, 26.w, 24.h),
+              child: Row(
+                children: [
+                  _buildActionButton(
+                    icon: Icons.person_add_alt_1_outlined,
+                    label: 'Add Manually',
+                    color: const Color(0xFF2563EB),
+                    onTap: () => context.push(AppRoutes.contactForm),
+                  ),
+                  SizedBox(width: 8.w),
+                  _buildActionButton(
+                    icon: Icons.file_upload_outlined,
+                    label: 'Upload CSV',
+                    color: const Color(0xFF2563EB),
+                    onTap: () => context.push(AppRoutes.importContacts),
+                  ),
+                  SizedBox(width: 8.w),
+                  _buildActionButton(
+                    icon: Icons.bolt_outlined,
+                    label: 'Auto-Capture',
+                    color: const Color(0xFF9B51E0),
+                    onTap: () => context.push(AppRoutes.autoCapture),
+                  ),
+                ],
               ),
             ),
 
@@ -164,32 +161,38 @@ class ContactsListView extends GetView<ContactsListController> {
     required Color color,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
-        decoration: ShapeDecoration(
-          color: Colors.white,
-          shape: RoundedRectangleBorder(
-            side: BorderSide(width: 1.5, color: color.withValues(alpha: 0.8)),
-            borderRadius: BorderRadius.circular(100.r),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 14.r),
-            SizedBox(width: 4.w),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 11.5.sp,
-                fontFamily: 'Inter',
-                fontWeight: FontWeight.w600,
-              ),
+    // Three buttons share the row, so each fits the screen width.
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+          decoration: ShapeDecoration(
+            color: Colors.white,
+            shape: RoundedRectangleBorder(
+              side: BorderSide(width: 1.5, color: color.withValues(alpha: 0.8)),
+              borderRadius: BorderRadius.circular(100.r),
             ),
-          ],
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: color, size: 14.r),
+                SizedBox(width: 4.w),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 11.5.sp,
+                    fontFamily: 'Inter',
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

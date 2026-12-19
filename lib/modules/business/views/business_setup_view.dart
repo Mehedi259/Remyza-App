@@ -24,6 +24,7 @@ class _BusinessSetupViewState extends State<BusinessSetupView> {
   final _data = BusinessSetupController();
   final _forms = List.generate(4, (_) => GlobalKey<FormState>());
   final _scroll = ScrollController();
+  final _attestationKeys = <String, GlobalKey>{};
   int _step = 0;
   bool _loading = true, _saving = false;
   Uint8List? _logo;
@@ -90,19 +91,36 @@ class _BusinessSetupViewState extends State<BusinessSetupView> {
   }
 
   Future<void> _next() async {
-    if (!_forms[_step].currentState!.validate()) return;
-    if (_step == 3 &&
-        [
-          'privacy',
-          'optional',
-          'unchecked',
-          'disclosed',
-        ].any((k) => _data.attestations[k] != true)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Confirm the required compliance attestations.'),
-        ),
-      );
+    final invalid = _forms[_step].currentState!.validateGranularly();
+    if (invalid.isNotEmpty) {
+      SnackbarHelper.showError('Please fill in the highlighted fields.');
+      // Bring the first field with an error into view.
+      final first = invalid.first.context;
+      if (first.mounted) {
+        Scrollable.ensureVisible(
+          first,
+          alignment: 0.2,
+          duration: const Duration(milliseconds: 300),
+        );
+      }
+      return;
+    }
+    final unconfirmed = _step == 3
+        ? _data.requiredAttestations
+              .where((k) => _data.attestations[k] != true)
+              .toList()
+        : const <String>[];
+    if (unconfirmed.isNotEmpty) {
+      SnackbarHelper.showError('Confirm the required compliance attestations.');
+      // Bring the first unticked attestation into view.
+      final first = _attestationKeys[unconfirmed.first]?.currentContext;
+      if (first != null && first.mounted) {
+        Scrollable.ensureVisible(
+          first,
+          alignment: 0.2,
+          duration: const Duration(milliseconds: 300),
+        );
+      }
       return;
     }
     setState(() => _saving = true);
@@ -675,6 +693,7 @@ class _BusinessSetupViewState extends State<BusinessSetupView> {
   ];
   Widget _attestation(String key, String title, String text) =>
       CheckboxListTile(
+        key: _attestationKeys.putIfAbsent(key, GlobalKey.new),
         value: _data.attestations[key] ?? false,
         onChanged: (v) => setState(() => _data.attestations[key] = v ?? false),
         contentPadding: EdgeInsets.zero,

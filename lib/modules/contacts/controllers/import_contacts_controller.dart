@@ -40,7 +40,6 @@ class ImportContactsController extends GetxController {
   final RxBool skipDuplicates = true.obs;
   final RxInt duplicateCount = 0.obs;
   final RxInt invalidCount = 0.obs;
-  final RxBool startAiAutoReply = true.obs;
 
   @override
   void onInit() {
@@ -480,10 +479,13 @@ class ImportContactsController extends GetxController {
       );
 
       final skipped = result.duplicateCount + result.errorCount;
+      final imported =
+          '${result.createdCount} '
+          '${result.createdCount == 1 ? 'contact' : 'contacts'}';
       SnackbarHelper.showSuccess(
         skipped == 0
-            ? 'Imported ${result.createdCount} contacts successfully!'
-            : 'Imported ${result.createdCount} contacts. '
+            ? 'Imported $imported successfully!'
+            : 'Imported $imported. '
                   '$skipped skipped (${result.duplicateCount} duplicates, '
                   '${result.errorCount} invalid).',
       );

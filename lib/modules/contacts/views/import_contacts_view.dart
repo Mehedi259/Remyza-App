@@ -1260,75 +1260,6 @@ class ImportContactsView extends GetView<ImportContactsController> {
             ],
           ),
         ),
-        SizedBox(height: 24.h),
-
-        // 3. AI Switch Card
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(12.r),
-          decoration: ShapeDecoration(
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              side: const BorderSide(width: 1, color: Color(0xFFF1F5F9)),
-              borderRadius: BorderRadius.circular(14.r),
-            ),
-            shadows: const [
-              BoxShadow(
-                color: Color(0x0F000000),
-                blurRadius: 6,
-                offset: Offset(0, 1),
-                spreadRadius: 0,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(right: 16.w),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Start AI auto-reply after import',
-                        style: TextStyle(
-                          color: const Color(0xFF0F172A),
-                          fontSize: 14.sp,
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w700,
-                          height: 1.43,
-                        ),
-                      ),
-                      SizedBox(height: 2.h),
-                      Text(
-                        'Automatically send welcome messages to new contacts',
-                        style: TextStyle(
-                          color: const Color(0xFF64748B),
-                          fontSize: 12.sp,
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w400,
-                          height: 1.50,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Obx(
-                () => Switch(
-                  value: controller.startAiAutoReply.value,
-                  activeThumbColor: const Color(0xFF22C55E),
-                  activeTrackColor: const Color(0xFFDCFCE7),
-                  onChanged: (val) {
-                    controller.startAiAutoReply.value = val;
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -1385,7 +1316,8 @@ class ImportContactsView extends GetView<ImportContactsController> {
                 ),
                 child: Center(
                   child: Text(
-                    'Import ${controller.parsedContacts.length} Contacts',
+                    'Import ${controller.parsedContacts.length} '
+                    '${controller.parsedContacts.length == 1 ? 'Contact' : 'Contacts'}',
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 16.sp,

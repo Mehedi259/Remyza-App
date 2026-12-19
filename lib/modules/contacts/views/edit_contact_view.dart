@@ -52,6 +52,7 @@ class EditContactView extends GetView<EditContactController> {
         ),
         actions: [
           IconButton(
+            tooltip: 'Delete contact',
             icon: Icon(
               Icons.delete_outline_rounded,
               color: const Color(0xFFEF4444),
@@ -324,7 +325,7 @@ class EditContactView extends GetView<EditContactController> {
           ),
         ),
         content: Text(
-          'Are you sure you want to delete this contact? This action cannot be undone.',
+          'Delete ${controller.fullNameController.text.trim().isEmpty ? 'this contact' : controller.fullNameController.text.trim()}? This action cannot be undone.',
           style: GoogleFonts.inter(
             color: const Color(0xFF64748B),
             fontSize: 14.sp,

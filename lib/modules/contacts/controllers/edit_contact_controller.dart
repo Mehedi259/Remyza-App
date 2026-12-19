@@ -85,10 +85,23 @@ class EditContactController extends GetxController {
             ? contact.countryCode
             : '+${contact.countryCode}';
       }
-      phoneController.text = contact.phoneNumber;
+      phoneController.text = nationalNumber(
+        contact.phoneNumber,
+        selectedCountryCode.value,
+      );
     } else {
       phoneController.text = contact.phone;
     }
+  }
+
+  /// [number] without a leading [dialCode], so the code shows only in the
+  /// picker and changing the picker changes the saved number.
+  static String nationalNumber(String number, String dialCode) {
+    final value = number.trim();
+    if (dialCode.isNotEmpty && value.startsWith(dialCode)) {
+      return value.substring(dialCode.length).trim();
+    }
+    return value;
   }
 
   @override
@@ -131,7 +144,6 @@ class EditContactController extends GetxController {
     customImagePath.value = null;
     SnackbarHelper.showSuccess('Profile photo removed.');
   }
-
 
   bool _validateInput() {
     final name = fullNameController.text.trim();
@@ -195,7 +207,9 @@ class EditContactController extends GetxController {
   }
 
   Future<bool> deleteContact() async {
-    final deleted = await Get.find<ContactsListController>().deleteContact(contactId);
+    final deleted = await Get.find<ContactsListController>().deleteContact(
+      contactId,
+    );
     if (deleted) SnackbarHelper.showSuccess('Contact deleted successfully.');
     return deleted;
   }

@@ -112,20 +112,31 @@ class HomeView extends StatelessWidget {
                   elevation: 4,
                   minimumSize: Size(52.w, 52.w),
                 ),
-                child: const Icon(Icons.upload_file, color: Colors.white),
+                child: const Icon(
+                  Icons.upload_file,
+                  color: Colors.white,
+                  semanticLabel: 'Upload contacts',
+                ),
               ),
             ),
             SizedBox(height: 8.h),
-            ElevatedButton(
-              onPressed: () => context.push(AppRoutes.contactForm),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0249AA),
-                shape: const CircleBorder(),
-                padding: EdgeInsets.all(16.w),
-                elevation: 4,
-                minimumSize: Size(52.w, 52.w),
+            Tooltip(
+              message: 'Add Contact',
+              child: ElevatedButton(
+                onPressed: () => context.push(AppRoutes.contactForm),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF0249AA),
+                  shape: const CircleBorder(),
+                  padding: EdgeInsets.all(16.w),
+                  elevation: 4,
+                  minimumSize: Size(52.w, 52.w),
+                ),
+                child: const Icon(
+                  Icons.edit,
+                  color: Colors.white,
+                  semanticLabel: 'Add contact',
+                ),
               ),
-              child: const Icon(Icons.edit, color: Colors.white),
             ),
           ],
         ),

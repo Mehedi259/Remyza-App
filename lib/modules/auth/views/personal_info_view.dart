@@ -79,7 +79,23 @@ class _PersonalInfoViewState extends State<PersonalInfoView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 24.h),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  tooltip: 'Back',
+                  onPressed: () => context.canPop()
+                      ? context.pop()
+                      : context.go(AppRoutes.login),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.black.withValues(alpha: 0.05),
+                  ),
+                  icon: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    size: 18.r,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
               Center(
                 child: Text(
                   'Personal Info',

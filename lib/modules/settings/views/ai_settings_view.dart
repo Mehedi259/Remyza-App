@@ -62,49 +62,54 @@ class AISettingsView extends GetView<SettingsController> {
               ),
             ),
             SizedBox(height: 10.h),
-            Obx(() => Row(
-              children: [
-                Expanded(
-                  child: _buildToneCard(
-                    toneName: 'Professional',
-                    emoji: '👔',
-                    description: 'Formal and business-like',
-                    isSelected: controller.selectedTone.value == 'Professional',
-                    onTap: () => controller.setSelectedTone('Professional'),
+            Obx(
+              () => Row(
+                children: [
+                  Expanded(
+                    child: _buildToneCard(
+                      toneName: 'Professional',
+                      emoji: '👔',
+                      description: 'Formal and business-like',
+                      isSelected:
+                          controller.selectedTone.value == 'Professional',
+                      onTap: () => controller.setSelectedTone('Professional'),
+                    ),
                   ),
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: _buildToneCard(
-                    toneName: 'Friendly',
-                    emoji: '👋',
-                    description: 'Warm and personable',
-                    isSelected: controller.selectedTone.value == 'Friendly',
-                    onTap: () => controller.setSelectedTone('Friendly'),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: _buildToneCard(
+                      toneName: 'Friendly',
+                      emoji: '👋',
+                      description: 'Warm and personable',
+                      isSelected: controller.selectedTone.value == 'Friendly',
+                      onTap: () => controller.setSelectedTone('Friendly'),
+                    ),
                   ),
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: _buildToneCard(
-                    toneName: 'Casual',
-                    emoji: '⚡',
-                    description: 'Relaxed and conversational',
-                    isSelected: controller.selectedTone.value == 'Casual',
-                    onTap: () => controller.setSelectedTone('Casual'),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: _buildToneCard(
+                      toneName: 'Casual',
+                      emoji: '⚡',
+                      description: 'Relaxed and conversational',
+                      isSelected: controller.selectedTone.value == 'Casual',
+                      onTap: () => controller.setSelectedTone('Casual'),
+                    ),
                   ),
-                ),
-              ],
-            )),
+                ],
+              ),
+            ),
             SizedBox(height: 24.h),
 
             // Auto-Reply Toggle Card
-            Obx(() => _buildSwitchCard(
-              title: 'Auto-Reply',
-              description: 'AI replies automatically to all messages',
-              value: controller.isAutoReplyEnabled.value,
-              icon: Icons.chat_outlined,
-              onChanged: controller.toggleAutoReply,
-            )),
+            Obx(
+              () => _buildSwitchCard(
+                title: 'Auto-Reply',
+                description: 'AI replies automatically to all messages',
+                value: controller.isAutoReplyEnabled.value,
+                icon: Icons.chat_outlined,
+                onChanged: controller.toggleAutoReply,
+              ),
+            ),
             SizedBox(height: 24.h),
 
             // Reply Speed List Card
@@ -119,14 +124,17 @@ class AISettingsView extends GetView<SettingsController> {
                     color: Color(0x0F000000),
                     blurRadius: 6,
                     offset: Offset(0, 1),
-                  )
+                  ),
                 ],
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 12.h,
+                    ),
                     child: Row(
                       children: [
                         Icon(
@@ -148,100 +156,38 @@ class AISettingsView extends GetView<SettingsController> {
                     ),
                   ),
                   const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                  Obx(() => Column(
-                    children: [
-                      _buildSpeedOption(
-                        speedName: 'Instant',
-                        description: 'Reply within seconds',
-                        isSelected: controller.selectedReplySpeed.value == 'Instant',
-                        onTap: () => controller.setSelectedReplySpeed('Instant'),
-                      ),
-                      _buildSpeedOption(
-                        speedName: 'Within 1 min',
-                        description: 'More natural timing',
-                        isSelected: controller.selectedReplySpeed.value == 'Within 1 min',
-                        onTap: () => controller.setSelectedReplySpeed('Within 1 min'),
-                        hasBorder: true,
-                      ),
-                      _buildSpeedOption(
-                        speedName: 'Within 5 min',
-                        description: 'Relaxed response time',
-                        isSelected: controller.selectedReplySpeed.value == 'Within 5 min',
-                        onTap: () => controller.setSelectedReplySpeed('Within 5 min'),
-                      ),
-                    ],
-                  )),
-                ],
-              ),
-            ),
-            SizedBox(height: 24.h),
-
-            // AI Personality Card
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-              decoration: ShapeDecoration(
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14.r),
-                ),
-                shadows: const [
-                  BoxShadow(
-                    color: Color(0x0F000000),
-                    blurRadius: 6,
-                    offset: Offset(0, 1),
-                  )
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'AI Personality',
-                    style: TextStyle(
-                      color: const Color(0xFF0F172A),
-                      fontSize: 16.sp,
-                      fontFamily: 'Inter',
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  SizedBox(height: 16.h),
-                  Obx(() => SliderTheme(
-                    data: SliderTheme.of(context).copyWith(
-                      activeTrackColor: const Color(0xFF0249AA),
-                      inactiveTrackColor: const Color(0xFFE2E8F0),
-                      thumbColor: const Color(0xFF0249AA),
-                      overlayColor: const Color(0xFF0249AA).withValues(alpha: 0.12),
-                      trackHeight: 4.h,
-                    ),
-                    child: Slider(
-                      value: controller.aiPersonality.value,
-                      onChanged: controller.setAiPersonality,
-                    ),
-                  )),
-                  SizedBox(height: 8.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Formal',
-                        style: TextStyle(
-                          color: const Color(0xFF94A3B8),
-                          fontSize: 12.sp,
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w500,
+                  Obx(
+                    () => Column(
+                      children: [
+                        _buildSpeedOption(
+                          speedName: 'Instant',
+                          description: 'Reply within seconds',
+                          isSelected:
+                              controller.selectedReplySpeed.value == 'Instant',
+                          onTap: () =>
+                              controller.setSelectedReplySpeed('Instant'),
                         ),
-                      ),
-                      Text(
-                        'Conversational',
-                        style: TextStyle(
-                          color: const Color(0xFF94A3B8),
-                          fontSize: 12.sp,
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w500,
+                        _buildSpeedOption(
+                          speedName: 'Within 1 min',
+                          description: 'More natural timing',
+                          isSelected:
+                              controller.selectedReplySpeed.value ==
+                              'Within 1 min',
+                          onTap: () =>
+                              controller.setSelectedReplySpeed('Within 1 min'),
+                          hasBorder: true,
                         ),
-                      ),
-                    ],
+                        _buildSpeedOption(
+                          speedName: 'Within 5 min',
+                          description: 'Relaxed response time',
+                          isSelected:
+                              controller.selectedReplySpeed.value ==
+                              'Within 5 min',
+                          onTap: () =>
+                              controller.setSelectedReplySpeed('Within 5 min'),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -249,13 +195,15 @@ class AISettingsView extends GetView<SettingsController> {
             SizedBox(height: 24.h),
 
             // Follow-up Automation Toggle Card
-            Obx(() => _buildSwitchCard(
-              title: 'Follow-up Automation',
-              description: 'Auto-send follow-ups to cold leads',
-              value: controller.isFollowUpAutomationEnabled.value,
-              icon: Icons.sync_alt_rounded,
-              onChanged: controller.toggleFollowUpAutomation,
-            )),
+            Obx(
+              () => _buildSwitchCard(
+                title: 'Follow-up Automation',
+                description: 'Auto-send follow-ups to cold leads',
+                value: controller.isFollowUpAutomationEnabled.value,
+                icon: Icons.sync_alt_rounded,
+                onChanged: controller.toggleFollowUpAutomation,
+              ),
+            ),
             SizedBox(height: 80.h),
           ],
         ),
@@ -280,7 +228,9 @@ class AISettingsView extends GetView<SettingsController> {
           shape: RoundedRectangleBorder(
             side: BorderSide(
               width: 2.r,
-              color: isSelected ? const Color(0xFF0249AA) : const Color(0xFFE2E8F0),
+              color: isSelected
+                  ? const Color(0xFF0249AA)
+                  : const Color(0xFFE2E8F0),
             ),
             borderRadius: BorderRadius.circular(16.r),
           ),
@@ -288,16 +238,15 @@ class AISettingsView extends GetView<SettingsController> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              emoji,
-              style: TextStyle(fontSize: 22.sp),
-            ),
+            Text(emoji, style: TextStyle(fontSize: 22.sp)),
             SizedBox(height: 8.h),
             Text(
               toneName,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: isSelected ? const Color(0xFF0249AA) : const Color(0xFF0F172A),
+                color: isSelected
+                    ? const Color(0xFF0249AA)
+                    : const Color(0xFF0F172A),
                 fontSize: 12.sp,
                 fontFamily: 'Inter',
                 fontWeight: FontWeight.w700,
@@ -344,7 +293,7 @@ class AISettingsView extends GetView<SettingsController> {
             color: Color(0x0F000000),
             blurRadius: 6,
             offset: Offset(0, 1),
-          )
+          ),
         ],
       ),
       child: Row(
@@ -362,11 +311,7 @@ class AISettingsView extends GetView<SettingsController> {
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                   ),
-                  child: Icon(
-                    icon,
-                    color: const Color(0xFF0249AA),
-                    size: 18.r,
-                  ),
+                  child: Icon(icon, color: const Color(0xFF0249AA), size: 18.r),
                 ),
                 SizedBox(width: 12.w),
                 Expanded(
@@ -417,6 +362,7 @@ class AISettingsView extends GetView<SettingsController> {
     bool hasBorder = false,
   }) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
         width: double.infinity,
@@ -424,10 +370,7 @@ class AISettingsView extends GetView<SettingsController> {
         decoration: hasBorder
             ? const BoxDecoration(
                 border: Border.symmetric(
-                  horizontal: BorderSide(
-                    width: 1,
-                    color: Color(0xFFF1F5F9),
-                  ),
+                  horizontal: BorderSide(width: 1, color: Color(0xFFF1F5F9)),
                 ),
               )
             : null,
@@ -437,11 +380,15 @@ class AISettingsView extends GetView<SettingsController> {
               width: 20.r,
               height: 20.r,
               decoration: ShapeDecoration(
-                color: isSelected ? const Color(0xFF0249AA) : Colors.transparent,
+                color: isSelected
+                    ? const Color(0xFF0249AA)
+                    : Colors.transparent,
                 shape: CircleBorder(
                   side: BorderSide(
                     width: 2.r,
-                    color: isSelected ? const Color(0xFF0249AA) : const Color(0xFFCBD5E1),
+                    color: isSelected
+                        ? const Color(0xFF0249AA)
+                        : const Color(0xFFCBD5E1),
                   ),
                 ),
               ),
@@ -465,7 +412,9 @@ class AISettingsView extends GetView<SettingsController> {
                 Text(
                   speedName,
                   style: TextStyle(
-                    color: isSelected ? const Color(0xFF0249AA) : const Color(0xFF0F172A),
+                    color: isSelected
+                        ? const Color(0xFF0249AA)
+                        : const Color(0xFF0F172A),
                     fontSize: 14.sp,
                     fontFamily: 'Inter',
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,

@@ -19,8 +19,26 @@ class SmsNumberController extends GetxController {
   bool get isAssigned => number.value?.phoneNumber != null;
   bool get isActive => number.value?.smsRcsActive ?? false;
 
+  String get statusMessage {
+    if (needsPlan) {
+      return 'Subscribe to Chesera Pro to get your own business number.';
+    }
+    final message = number.value?.message ?? '';
+    return isActive || message.isEmpty
+        ? 'This is your dedicated Chesera SMS number. Share it to automatically capture leads.'
+        : message;
+  }
+
+  /// Without Chesera Pro no number is being set up, so do not say "pending".
+  bool get needsPlan {
+    if (isAssigned || !Get.isRegistered<CreditsService>()) return false;
+    final sub = Get.find<CreditsService>().subscription.value;
+    return sub != null && !sub.isEntitled;
+  }
+
   String get statusLabel {
     if (isActive) return 'Active';
+    if (needsPlan) return 'Not active';
     switch (number.value?.status) {
       case 'assigned':
         return 'Assigned';

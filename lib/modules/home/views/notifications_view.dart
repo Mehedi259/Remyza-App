@@ -7,12 +7,30 @@ import '../../../data/models/notification_model.dart';
 import '../../../shared/widgets/setup_form.dart';
 import '../controllers/notifications_controller.dart';
 
-class NotificationsView extends StatelessWidget {
+class NotificationsView extends StatefulWidget {
   const NotificationsView({super.key});
 
   @override
+  State<NotificationsView> createState() => _NotificationsViewState();
+}
+
+class _NotificationsViewState extends State<NotificationsView> {
+  late final NotificationsController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    // The controller outlives this screen, so reload on every visit or new
+    // notifications would not show until the app restarts.
+    if (Get.isRegistered<NotificationsController>()) {
+      controller = Get.find<NotificationsController>()..load();
+    } else {
+      controller = Get.put(NotificationsController());
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final controller = Get.put(NotificationsController());
     final appBar = setupAppBar(context, 'Notifications');
     return Scaffold(
       backgroundColor: Colors.white,

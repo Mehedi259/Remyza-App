@@ -28,9 +28,6 @@ class SettingsController extends GetxController {
   final selectedTone = 'Friendly'.obs; // 'Professional', 'Friendly', 'Casual'
   final selectedReplySpeed =
       'Within 1 min'.obs; // 'Instant', 'Within 1 min', 'Within 5 min'
-  // TODO(api): no backend field for AI personality; kept local.
-  final aiPersonality =
-      0.5.obs; // Slider value between 0.0 (Formal) and 1.0 (Conversational)
   final isFollowUpAutomationEnabled = true.obs;
 
   /// Reply speed labels ↔ `reply_speed` seconds (unit unconfirmed by the
@@ -176,10 +173,6 @@ class SettingsController extends GetxController {
   void setSelectedReplySpeed(String speed) => _save(selectedReplySpeed, speed, {
     'reply_speed': _replySpeeds[speed] ?? 0,
   });
-
-  void setAiPersonality(double value) {
-    aiPersonality.value = value;
-  }
 
   void toggleFollowUpAutomation(bool value) =>
       _save(isFollowUpAutomationEnabled, value, {'auto_follow_up': value});

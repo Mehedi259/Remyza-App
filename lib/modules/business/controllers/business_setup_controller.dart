@@ -93,6 +93,19 @@ class BusinessSetupController {
   };
   static const taxIdTypes = ['EIN', 'SSN'];
 
+  /// Attestations the backend requires before Sent.dm registration, given
+  /// the chosen opt-in method and US use case (mirrors
+  /// `validate_sentdm_structured_opt_in`). Others stay optional.
+  List<String> get requiredAttestations {
+    final method = optInMethods[_text('optInMethod')];
+    final useCase = usUseCases[_text('usUseCase')];
+    return [
+      'privacy',
+      if (method == 'web' || method == 'physical') ...['optional', 'unchecked'],
+      if (useCase == 'MARKETING') 'disclosed',
+    ];
+  }
+
   static const _attestationFields = {
     'privacy': 'sentdm_privacy_policy_no_mobile_sharing',
     'optional': 'sentdm_sms_consent_optional',

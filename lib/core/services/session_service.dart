@@ -18,6 +18,9 @@ class SessionService extends GetxService {
   final Rxn<UserModel> user = Rxn<UserModel>();
   final ValueNotifier<bool> authState = ValueNotifier(false);
 
+  /// Changes every time a session ends, so per-session state can be reset.
+  int sessionEpoch = 0;
+
   bool get isLoggedIn => _storage.hasSession;
 
   @override
@@ -48,6 +51,7 @@ class SessionService extends GetxService {
 
   /// Called after logout, account deletion or a failed token refresh.
   void onSessionEnded() {
+    sessionEpoch++;
     user.value = null;
     authState.value = false;
   }

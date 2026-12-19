@@ -116,12 +116,6 @@ class SettingsView extends GetView<SettingsController> {
           _card([
             _tile(
               context,
-              Icons.person_outline,
-              'Edit Profile',
-              AppRoutes.profile,
-            ),
-            _tile(
-              context,
               Icons.credit_card,
               'My Plan',
               AppRoutes.myPlan,
@@ -197,9 +191,9 @@ class SettingsView extends GetView<SettingsController> {
               iconColor: const Color(0xFFEAB308),
               iconBgColor: const Color(0xFFFFFBEA),
               title: 'Notifications',
-              onTap: () => controller.toggleNotifications(
-                !controller.isNotificationsEnabled.value,
-              ),
+              // The switch turns all notifications on or off; the row opens
+              // the per-type preferences.
+              onTap: () => context.push(AppRoutes.notificationPrefs),
               trailing: Obx(
                 () => SizedBox(
                   height: 24.h,
@@ -221,6 +215,13 @@ class SettingsView extends GetView<SettingsController> {
               'Business Info',
               AppRoutes.businessSetup,
               color: const Color(0xFF9B51E0),
+            ),
+            _tile(
+              context,
+              Icons.auto_awesome_outlined,
+              'AI Settings',
+              AppRoutes.aiSettings,
+              color: const Color(0xFF2563EB),
             ),
             _tile(
               context,
@@ -269,6 +270,29 @@ class SettingsView extends GetView<SettingsController> {
               title: 'Log Out',
               isDestructive: true,
               onTap: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const Text('Log out?'),
+                    content: const Text(
+                      'You will need a new sign-in code to log back in.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(false),
+                        child: const Text('Cancel'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.of(dialogContext).pop(true),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFFEF4444),
+                        ),
+                        child: const Text('Log Out'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed != true) return;
                 await Get.find<SessionService>().logout();
                 if (context.mounted) context.go(AppRoutes.login);
               },

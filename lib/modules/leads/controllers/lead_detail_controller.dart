@@ -20,7 +20,8 @@ class LeadDetailController extends GetxController {
   LeadDetailController(this._repository, this.leadId);
 
   final Rxn<LeadModel> lead = Rxn<LeadModel>();
-  final RxInt selectedTab = 0.obs; // 0=Activity, 1=Conversation, 2=Info, 3=AI Suggestions
+  final RxInt selectedTab =
+      0.obs; // 0=Activity, 1=Conversation, 2=Info, 3=AI Suggestions
   final RxBool isLoading = false.obs;
   final RxBool isSending = false.obs;
   final RxList<MessageModel> messages = <MessageModel>[].obs;
@@ -108,35 +109,38 @@ class LeadDetailController extends GetxController {
           idempotencyKey: key,
         );
       }
-      if (Get.isRegistered<CreditsService>()) Get.find<CreditsService>().refreshWallet();
+      if (Get.isRegistered<CreditsService>())
+        Get.find<CreditsService>().refreshWallet();
       messageInputController.clear();
       // The backend does not link app-sent messages to the lead thread yet,
       // so show the sent message locally.
       messages.add(sent);
       _scrollToBottom();
     } on ApiException catch (e) {
-      if (!BillingPrompts.handleSendError(e)) SnackbarHelper.showError(e.message);
+      if (!BillingPrompts.handleSendError(e))
+        SnackbarHelper.showError(e.message);
     } finally {
       isSending.value = false;
     }
   }
 
+  final RxBool isSavingNote = false.obs;
+
   Future<void> addNote() async {
     final text = noteInputController.text.trim();
-    if (text.isEmpty) return;
-    noteInputController.clear();
-
-    final activity = ActivityModel(
-      id: 'note_${DateTime.now().millisecondsSinceEpoch}',
-      title: 'Note Added',
-      description: text,
-      time: 'Just now',
-      icon: Icons.note_alt_outlined,
-    );
-    activities.insert(0, activity);
-
-    // TODO(api): no lead-notes endpoint; the note stays on this device.
-    await _repository.addLeadActivity(leadId, activity);
+    if (text.isEmpty || isSavingNote.value) return;
+    isSavingNote.value = true;
+    try {
+      final activity = await _repository.addNote(leadId, text);
+      noteInputController.clear();
+      activities.insert(0, activity);
+    } on ApiException catch (e) {
+      SnackbarHelper.showError(e.message);
+    } catch (_) {
+      SnackbarHelper.showError('Could not save the note.');
+    } finally {
+      isSavingNote.value = false;
+    }
   }
 
   void useSuggestion(String suggestion) {

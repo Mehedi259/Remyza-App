@@ -8,6 +8,8 @@ import '../../billing/widgets/billing_ui.dart';
 import '../../billing/widgets/composer_billing_note.dart';
 import '../../../../shared/widgets/chat_bubble.dart';
 import '../controllers/chat_controller.dart';
+import '../widgets/date_divider.dart';
+import 'package:remyza/core/utils/date_formatter.dart';
 
 class ChatView extends GetView<ChatController> {
   final String conversationId;
@@ -193,23 +195,23 @@ class ChatView extends GetView<ChatController> {
                 return ListView.builder(
                   controller: controller.scrollController,
                   padding: EdgeInsets.symmetric(vertical: 16.h),
-                  itemCount: messages.length + 1,
+                  itemCount: messages.length,
                   itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: 24.h),
-                        child: Center(
-                          child: Text(
-                            'Today',
-                            style: TextStyle(
-                              color: const Color(0xFF949CA9),
-                              fontSize: 12.sp,
-                            ),
-                          ),
-                        ),
-                      );
+                    final message = messages[index];
+                    final dates = messages.map((m) => m.createdAt).toList();
+                    final bubble = ChatBubble(message: message);
+                    if (!startsNewDay(dates, index) ||
+                        message.createdAt == null) {
+                      return bubble;
                     }
-                    return ChatBubble(message: messages[index - 1]);
+                    return Column(
+                      children: [
+                        DateDivider(
+                          label: DateFormatter.dayLabel(message.createdAt),
+                        ),
+                        bubble,
+                      ],
+                    );
                   },
                 );
               }),

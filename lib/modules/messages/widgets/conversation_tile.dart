@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import '../controllers/conversation_list_controller.dart';
 import '../../../../data/models/conversation_model.dart';
 
 class ConversationTile extends StatelessWidget {
@@ -15,7 +17,13 @@ class ConversationTile extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => context.push('/chat/${conversation.id}'),
+          onTap: () async {
+            await context.push('/chat/${conversation.id}');
+            // Opening the chat marks it read; refresh the unread badges.
+            if (Get.isRegistered<ConversationListController>()) {
+              Get.find<ConversationListController>().loadConversations();
+            }
+          },
           borderRadius: BorderRadius.circular(16.r),
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),

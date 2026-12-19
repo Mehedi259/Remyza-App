@@ -15,7 +15,7 @@ import '../../../../data/models/lead_model.dart';
 import '../../../../data/models/message_model.dart';
 
 class ChatController extends GetxController {
-  final showComposer = false.obs;
+  final showComposer = true.obs;
   final IMessagesRepository _repository;
 
   /// Lead id — the inbox and chat are keyed by lead.
@@ -56,6 +56,7 @@ class ChatController extends GetxController {
     scrollController.addListener(_onScroll);
     loadConversationDetails();
     loadMessages();
+    _markRead();
     _pollTimer = Timer.periodic(_pollInterval, (_) => _refreshLatest());
   }
 
@@ -165,10 +166,30 @@ class ChatController extends GetxController {
     }
   }
 
+  /// Saves the AI auto-reply switch on the lead; reverts it if the save fails.
   Future<void> toggleAiAutoReply(bool enabled) async {
+    final previous = isAiAutoReplyEnabled.value;
     isAiAutoReplyEnabled.value = enabled;
-    // TODO(api): per-conversation AI toggle is local only.
-    await _repository.toggleAiAutoReply(conversationId, enabled);
+    try {
+      await _repository.setAiAutoReply(conversationId, enabled);
+      SnackbarHelper.showSuccess(
+        enabled ? 'AI auto-reply is on.' : 'AI auto-reply is paused.',
+      );
+    } on ApiException catch (e) {
+      isAiAutoReplyEnabled.value = previous;
+      SnackbarHelper.showError(e.message);
+    } catch (_) {
+      isAiAutoReplyEnabled.value = previous;
+      SnackbarHelper.showError('Could not update AI auto-reply.');
+    }
+  }
+
+  Future<void> _markRead() async {
+    try {
+      await _repository.markRead(conversationId);
+    } catch (e) {
+      Get.log('Error marking conversation read: $e');
+    }
   }
 
   /// Polls the newest page; reloads when a new message arrived.

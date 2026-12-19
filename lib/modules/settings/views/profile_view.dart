@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../shared/widgets/app_avatar.dart';
 import '../controllers/profile_controller.dart';
+import 'package:remyza/core/utils/date_formatter.dart';
 
 class ProfileView extends StatelessWidget {
   const ProfileView({super.key});
@@ -170,14 +171,17 @@ class ProfileView extends StatelessWidget {
                       fontWeight: FontWeight.w400,
                     ),
                   ),
-                  // TODO(api): the user payload has no account creation date.
-                  Text(
-                    '—',
-                    style: TextStyle(
-                      color: const Color(0xFF64748B),
-                      fontSize: 13.sp,
-                      fontFamily: 'Inter',
-                      fontWeight: FontWeight.w500,
+                  Obx(
+                    () => Text(
+                      controller.createdAt.value == null
+                          ? '—'
+                          : DateFormatter.shortDate(controller.createdAt.value),
+                      style: TextStyle(
+                        color: const Color(0xFF64748B),
+                        fontSize: 13.sp,
+                        fontFamily: 'Inter',
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],

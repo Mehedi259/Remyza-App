@@ -35,6 +35,9 @@ abstract class IMessagesRepository {
     String? idempotencyKey,
   });
 
-  // TODO(api): per-conversation AI toggle has no backend endpoint.
-  Future<void> toggleAiAutoReply(String conversationId, bool enabled);
+  /// Turns AI auto-reply on or off for a lead (`PATCH /leads/{id}/`).
+  Future<void> setAiAutoReply(String leadId, bool enabled);
+
+  /// Clears the lead's unread count (`POST /leads/{id}/mark-read/`).
+  Future<void> markRead(String leadId);
 }

@@ -27,7 +27,15 @@ class ImportContactsController extends GetxController {
   // Live preview variables for Step 1
   final RxList<List<String>> previewRows = <List<String>>[].obs;
   final RxInt totalRows = 0.obs;
-  final RxInt fileSizeKb = 0.obs;
+  final RxInt fileSizeBytes = 0.obs;
+
+  /// "156 B", "12 KB", "1.4 MB".
+  String get fileSizeLabel {
+    final b = fileSizeBytes.value;
+    if (b < 1024) return '$b B';
+    if (b < 1024 * 1024) return '${(b / 1024).round()} KB';
+    return '${(b / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
 
   final RxBool skipDuplicates = true.obs;
   final RxInt duplicateCount = 0.obs;
@@ -61,8 +69,7 @@ class ImportContactsController extends GetxController {
 
       final file = result.files.first;
       fileName.value = file.name;
-      fileSizeKb.value = file.size > 0 ? (file.size / 1024).round() : 42;
-      if (fileSizeKb.value == 0 && file.size > 0) fileSizeKb.value = 1;
+      fileSizeBytes.value = file.size;
 
       String csvContent = '';
       if (file.bytes != null) {
@@ -196,7 +203,7 @@ class ImportContactsController extends GetxController {
     headers.clear();
     previewRows.clear();
     totalRows.value = 0;
-    fileSizeKb.value = 0;
+    fileSizeBytes.value = 0;
     currentStep.value = 1;
   }
 
@@ -390,6 +397,13 @@ class ImportContactsController extends GetxController {
           continue;
         }
 
+        // A phone needs 8-15 digits (E.164); letters or short numbers are
+        // rejected by the server, so count them as invalid here.
+        if (!_looksLikePhone(phone)) {
+          invalid++;
+          continue;
+        }
+
         final isDuplicate = existingPhones.contains(_normalizePhone(phone));
         if (isDuplicate) {
           duplicates++;
@@ -554,5 +568,11 @@ class ImportContactsController extends GetxController {
           : '';
       previewRows.add([pName, pPhone, pEmail]);
     }
+  }
+
+  static bool _looksLikePhone(String phone) {
+    if (RegExp(r'[^0-9+\-().\s]').hasMatch(phone)) return false;
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    return digits.length >= 8 && digits.length <= 15;
   }
 }

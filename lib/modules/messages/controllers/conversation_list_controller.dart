@@ -85,19 +85,25 @@ class ConversationListController extends GetxController {
     if (tab == 'unread') {
       return conversations.where((c) => c.unreadCount > 0).toList();
     }
-    if (tab == 'archived') {
-      // TODO(api): the backend has no archive filter or action.
-      return [];
-    }
     return conversations.toList();
   }
 
-  void changeTab(String tab) {
+  /// Most pages loaded to complete the client-side Unread filter.
+  static const _maxUnreadPages = 10;
+
+  Future<void> changeTab(String tab) async {
     final wasHot = selectedTab.value.toLowerCase() == 'hot';
     selectedTab.value = tab;
     if (wasHot != (tab.toLowerCase() == 'hot')) {
       conversations.clear();
-      loadConversations();
+      await loadConversations();
+    }
+    // Unread is filtered on the device, so it needs every page, not just
+    // the first one.
+    if (tab.toLowerCase() == 'unread') {
+      for (var i = 0; i < _maxUnreadPages && _hasMore; i++) {
+        await loadMore();
+      }
     }
   }
 

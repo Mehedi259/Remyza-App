@@ -19,7 +19,8 @@ class MockMessagesRepository implements IMessagesRepository {
     int page = 1,
   }) async {
     var items = FakeData.conversations;
-    if (stage != null) items = items.where((c) => c.leadStatus == stage).toList();
+    if (stage != null)
+      items = items.where((c) => c.leadStatus == stage).toList();
     final query = (search ?? '').toLowerCase();
     if (query.isNotEmpty) {
       final digits = query.replaceAll(RegExp(r'\D'), '');
@@ -56,6 +57,16 @@ class MockMessagesRepository implements IMessagesRepository {
     );
   }
 
+  final Map<String, bool> aiEnabled = {};
+  final List<String> markedRead = [];
+
   @override
-  Future<void> toggleAiAutoReply(String conversationId, bool enabled) async {}
+  Future<void> setAiAutoReply(String leadId, bool enabled) async {
+    aiEnabled[leadId] = enabled;
+  }
+
+  @override
+  Future<void> markRead(String leadId) async {
+    markedRead.add(leadId);
+  }
 }

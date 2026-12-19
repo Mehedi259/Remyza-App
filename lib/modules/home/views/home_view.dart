@@ -25,7 +25,7 @@ class HomeView extends StatelessWidget {
           onRefresh: controller.refreshData,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(top: 16.h, bottom: 120.h),
+            padding: EdgeInsets.only(top: 16.h, bottom: 240.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -71,6 +71,8 @@ class HomeView extends StatelessWidget {
                   () => StatsRow(
                     totalLeads: controller.stats.value.total,
                     activeLeads: controller.activeLeads,
+                    messagesSent: controller.stats.value.messagesSent,
+                    aiReplies: controller.stats.value.aiReplies,
                   ),
                 ),
                 SizedBox(height: 24.h),

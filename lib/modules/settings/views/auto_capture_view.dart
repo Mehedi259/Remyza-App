@@ -354,48 +354,57 @@ class AutoCaptureView extends GetView<AutoCaptureController> {
                 ),
               ),
               SizedBox(width: 8.w),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    onTap: controller.copyNumberToClipboard,
-                    child: Container(
-                      width: 34.r,
-                      height: 34.r,
+              Obx(() {
+                final active = controller.hasNumber.value;
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (active) ...[
+                      GestureDetector(
+                        onTap: controller.copyNumberToClipboard,
+                        child: Container(
+                          width: 34.r,
+                          height: 34.r,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF3E8FF),
+                            borderRadius: BorderRadius.circular(10.r),
+                          ),
+                          child: Icon(
+                            Icons.content_copy_rounded,
+                            color: const Color(0xFF7C3AED),
+                            size: 15.r,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                    ],
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 4.h,
+                      ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3E8FF),
-                        borderRadius: BorderRadius.circular(10.r),
+                        color: active
+                            ? const Color(0xFFF0FDF4)
+                            : const Color(0xFFFFF7ED),
+                        borderRadius: BorderRadius.circular(100.r),
                       ),
-                      child: Icon(
-                        Icons.content_copy_rounded,
-                        color: const Color(0xFF7C3AED),
-                        size: 15.r,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 8.w),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 4.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF0FDF4),
-                      borderRadius: BorderRadius.circular(100.r),
-                    ),
-                    child: Text(
-                      'Active',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: const Color(0xFF22C55E),
-                        fontSize: 11.sp,
-                        fontWeight: FontWeight.w700,
-                        height: 1.50,
+                      child: Text(
+                        active ? 'Active' : 'Pending',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          color: active
+                              ? const Color(0xFF22C55E)
+                              : const Color(0xFFEA580C),
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w700,
+                          height: 1.50,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                );
+              }),
             ],
           ),
         ],

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:remyza/core/interfaces/i_leads_repository.dart';
 import 'package:remyza/data/models/activity_model.dart';
 import 'package:remyza/data/models/lead_model.dart';
@@ -10,8 +11,14 @@ class MockLeadsRepository implements ILeadsRepository {
   final Map<String, List<ActivityModel>> _local = {};
 
   @override
-  Future<LeadsPage> getLeads({String? stage, String? search, int page = 1}) async {
-    final filtered = stage == null ? leads : leads.where((l) => l.status == stage).toList();
+  Future<LeadsPage> getLeads({
+    String? stage,
+    String? search,
+    int page = 1,
+  }) async {
+    final filtered = stage == null
+        ? leads
+        : leads.where((l) => l.status == stage).toList();
     return LeadsPage(
       page: Paginated(count: filtered.length, results: filtered),
       hotCount: leads.where((l) => l.status == 'hot').length,
@@ -29,7 +36,9 @@ class MockLeadsRepository implements ILeadsRepository {
       return null;
     }
     final lead = LeadModel.fromJson(FakeData.leadDetailJson());
-    return lead.copyWith(activities: [...localActivities(id), ...lead.activities]);
+    return lead.copyWith(
+      activities: [...localActivities(id), ...lead.activities],
+    );
   }
 
   @override
@@ -47,11 +56,26 @@ class MockLeadsRepository implements ILeadsRepository {
     cold: leads.where((l) => l.status == 'cold').length,
   );
 
+  final List<String> notes = [];
+
+  @override
+  Future<ActivityModel> addNote(String leadId, String text) async {
+    notes.add(text);
+    return ActivityModel(
+      id: 'note_${notes.length}',
+      title: 'Note Added',
+      description: text,
+      time: 'just now',
+      icon: Icons.note_alt_outlined,
+    );
+  }
+
   @override
   Future<void> addLeadActivity(String leadId, ActivityModel activity) async {
     _local.putIfAbsent(leadId, () => []).insert(0, activity);
   }
 
   @override
-  List<ActivityModel> localActivities(String leadId) => _local[leadId] ?? const [];
+  List<ActivityModel> localActivities(String leadId) =>
+      _local[leadId] ?? const [];
 }

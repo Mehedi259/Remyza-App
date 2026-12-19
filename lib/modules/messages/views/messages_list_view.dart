@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+
+import '../../../core/constants/app_routes.dart';
 
 import '../controllers/conversation_list_controller.dart';
 import '../widgets/conversation_tile.dart';
@@ -14,6 +17,19 @@ class MessagesListView extends GetView<ConversationListController> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.white,
+      floatingActionButton: Padding(
+        padding: EdgeInsets.only(bottom: 80.h), // above the nav bar
+        child: FloatingActionButton(
+          tooltip: 'New message',
+          backgroundColor: const Color(0xFF0249AA),
+          shape: const CircleBorder(),
+          onPressed: () async {
+            await context.push(AppRoutes.newMessage);
+            controller.loadConversations();
+          },
+          child: const Icon(Icons.edit_outlined, color: Colors.white),
+        ),
+      ),
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -77,7 +93,7 @@ class MessagesListView extends GetView<ConversationListController> {
               padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 6.h),
               child: Obx(
                 () => Row(
-                  children: ['All', 'Hot', 'Unread', 'Archived'].map((tab) {
+                  children: ['All', 'Hot', 'Unread'].map((tab) {
                     final isSelected = controller.selectedTab.value == tab;
                     return Padding(
                       padding: EdgeInsets.only(right: 8.w),
@@ -180,7 +196,7 @@ class MessagesListView extends GetView<ConversationListController> {
                     },
                     child: ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.only(bottom: 90.h),
+                      padding: EdgeInsets.only(bottom: 180.h),
                       itemCount: items.length,
                       itemBuilder: (context, index) {
                         return ConversationTile(conversation: items[index]);

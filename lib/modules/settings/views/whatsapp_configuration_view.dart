@@ -20,6 +20,9 @@ class _WhatsAppConfigurationViewState extends State<WhatsAppConfigurationView> {
   final _data = BusinessSetupController();
   final _form = GlobalKey<FormState>();
   bool _loading = true, _saving = false;
+
+  /// WhatsApp details were saved before; the token itself is never sent back.
+  bool _hasSavedToken = false;
   @override
   void initState() {
     super.initState();
@@ -31,12 +34,14 @@ class _WhatsAppConfigurationViewState extends State<WhatsAppConfigurationView> {
   Future<void> _load() async {
     try {
       await _data.load();
+      _hasSavedToken = _data.field('wabaId').text.trim().isNotEmpty;
       final saved = await _business.getWhatsAppConfig();
       if (saved != null) {
         if (saved.wabaId.isNotEmpty) _data.field('wabaId').text = saved.wabaId;
         if (saved.phoneNumberId.isNotEmpty) {
           _data.field('whatsappPhoneId').text = saved.phoneNumberId;
         }
+        _hasSavedToken = _hasSavedToken || saved.wabaId.isNotEmpty;
       }
     } catch (_) {
       /* Leave fields editable if the saved configuration is unavailable. */
@@ -56,6 +61,12 @@ class _WhatsAppConfigurationViewState extends State<WhatsAppConfigurationView> {
     final wabaId = _data.field('wabaId').text.trim();
     final phoneId = _data.field('whatsappPhoneId').text.trim();
     final token = _data.field('accessToken').text.trim();
+    // Saved before and no new token typed: update the IDs, keep the token.
+    if (token.isEmpty) {
+      await _saveToBusinessProfile(wabaId, phoneId, null);
+      if (mounted) setState(() => _saving = false);
+      return;
+    }
     try {
       final result = await _business.connectWhatsApp(
         wabaId: wabaId,
@@ -64,7 +75,9 @@ class _WhatsAppConfigurationViewState extends State<WhatsAppConfigurationView> {
       );
       await _data.save();
       SnackbarHelper.showSuccess(
-        result.message.isEmpty ? 'WhatsApp connection requested.' : result.message,
+        result.message.isEmpty
+            ? 'WhatsApp connection requested.'
+            : result.message,
       );
     } on ApiException catch (e) {
       // Without a paid plan or Sender Profile, store the credentials on the
@@ -82,13 +95,13 @@ class _WhatsAppConfigurationViewState extends State<WhatsAppConfigurationView> {
   Future<void> _saveToBusinessProfile(
     String wabaId,
     String phoneId,
-    String token,
+    String? token,
   ) async {
     try {
       await _business.updateProfile({
         'sentdm_whatsapp_waba_id': wabaId,
         'sentdm_whatsapp_phone_number_id': phoneId,
-        'sentdm_whatsapp_access_token': token,
+        'sentdm_whatsapp_access_token': ?token,
       });
       await _data.save();
       SnackbarHelper.showSuccess(
@@ -112,7 +125,10 @@ class _WhatsAppConfigurationViewState extends State<WhatsAppConfigurationView> {
                 key: _form,
                 child: Column(
                   children: [
-                    WhatsAppFields(controller: _data),
+                    WhatsAppFields(
+                      controller: _data,
+                      hasSavedToken: _hasSavedToken,
+                    ),
                     SizedBox(height: 20.h),
                     const SetupNotice(
                       title: 'Ready to Finalize',

@@ -156,7 +156,13 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.sendEmail,
-        builder: (context, state) => const SendEmailView(),
+        builder: (context, state) {
+          final extra = state.extra is Map ? state.extra as Map : const {};
+          return SendEmailView(
+            initialSubject: extra['subject'] as String?,
+            initialMessage: extra['message'] as String?,
+          );
+        },
       ),
       GoRoute(
         path: AppRoutes.privacyPolicy,

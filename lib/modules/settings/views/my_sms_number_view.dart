@@ -476,7 +476,7 @@ class MySmsNumberView extends StatelessWidget {
         return AlertDialog(
           title: const Text('Change SMS Number'),
           content: const Text(
-            'To change your dedicated SMS number, please contact support or select a different area code. Changing your number might disrupt active lead captures.',
+            'Number changes are handled by our support team. Send us a request and we will get back to you. Changing your number can interrupt lead capture on the old number.',
           ),
           actions: [
             TextButton(
@@ -486,39 +486,14 @@ class MySmsNumberView extends StatelessWidget {
             TextButton(
               onPressed: () {
                 Navigator.of(ctx).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle_rounded,
-                          color: const Color(0xFF0249AA),
-                          size: 20.r,
-                        ),
-                        SizedBox(width: 10.w),
-                        // TODO(api): no change-number endpoint yet.
-                        Expanded(
-                          child: Text(
-                            'Number changes are handled by support. Contact us from Help & Support.',
-                            style: TextStyle(
-                              color: const Color(0xFF0249AA),
-                              fontSize: 13.sp,
-                              fontFamily: 'Inter',
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    backgroundColor: const Color(0xFFEFF6FF),
-                    behavior: SnackBarBehavior.floating,
-                    margin: EdgeInsets.all(16.r),
-                    elevation: 4,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                    duration: const Duration(seconds: 3),
-                  ),
+                context.push(
+                  AppRoutes.sendEmail,
+                  extra: const {
+                    'subject': 'SMS number change request',
+                    'message':
+                        'Hi, I would like to change my Chesera SMS number. '
+                        'Reason: ',
+                  },
                 );
               },
               child: const Text(

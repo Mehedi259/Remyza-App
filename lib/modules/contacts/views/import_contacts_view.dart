@@ -340,7 +340,7 @@ class ImportContactsView extends GetView<ImportContactsController> {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  '${controller.totalRows.value} rows · ${controller.fileSizeKb.value} KB',
+                  '${controller.totalRows.value} rows · ${controller.fileSizeLabel}',
                   style: TextStyle(
                     color: const Color(0xFF64748B),
                     fontSize: 12.sp,
@@ -398,7 +398,10 @@ class ImportContactsView extends GetView<ImportContactsController> {
                       decoration: ShapeDecoration(
                         color: const Color(0xFFF8F9FC),
                         shape: RoundedRectangleBorder(
-                          side: const BorderSide(width: 1, color: Color(0xFFE2E8F0)),
+                          side: const BorderSide(
+                            width: 1,
+                            color: Color(0xFFE2E8F0),
+                          ),
                           borderRadius: BorderRadius.only(
                             topLeft: Radius.circular(12.r),
                             topRight: Radius.circular(12.r),
@@ -786,7 +789,10 @@ class ImportContactsView extends GetView<ImportContactsController> {
                       decoration: ShapeDecoration(
                         color: const Color(0xFFF8F9FC),
                         shape: RoundedRectangleBorder(
-                          side: const BorderSide(width: 1, color: Color(0xFFE2E8F0)),
+                          side: const BorderSide(
+                            width: 1,
+                            color: Color(0xFFE2E8F0),
+                          ),
                           borderRadius: BorderRadius.only(
                             topLeft: Radius.circular(12.r),
                             topRight: Radius.circular(12.r),

@@ -26,7 +26,8 @@ class _PersonalInfoViewState extends State<PersonalInfoView> {
     for (final key in ['first', 'last', 'email', 'phone', 'city', 'country'])
       key: TextEditingController(),
   };
-  String _dialCode = '+44';
+  // The product launches in the US; the Country picker keeps this in step.
+  String _dialCode = '+1';
   bool _consent = false, _saving = false;
   @override
   void dispose() {
@@ -146,7 +147,7 @@ class _PersonalInfoViewState extends State<PersonalInfoView> {
                     child: SetupField(
                       plain: true,
                       label: 'Phone Number',
-                      hint: '1234567',
+                      hint: '(555) 123-4567',
                       controller: _fields['phone']!,
                       keyboardType: TextInputType.phone,
                     ),
@@ -169,9 +170,10 @@ class _PersonalInfoViewState extends State<PersonalInfoView> {
                     child: GestureDetector(
                       onTap: () => showCountryPicker(
                         context: context,
-                        onSelect: (country) => setState(
-                          () => _fields['country']!.text = country.name,
-                        ),
+                        onSelect: (country) => setState(() {
+                          _fields['country']!.text = country.name;
+                          _dialCode = '+${country.phoneCode}';
+                        }),
                       ),
                       child: AbsorbPointer(
                         child: SetupField(

@@ -48,7 +48,10 @@ class MessagesRepositoryImpl implements IMessagesRepository {
     final first = await fetch(1);
     final lastPage = (first.count / _pageSize).ceil();
     if (lastPage <= 1) return MessagesPage(messages: first.results, page: 1);
-    return MessagesPage(messages: (await fetch(lastPage)).results, page: lastPage);
+    return MessagesPage(
+      messages: (await fetch(lastPage)).results,
+      page: lastPage,
+    );
   }
 
   @override
@@ -59,21 +62,33 @@ class MessagesRepositoryImpl implements IMessagesRepository {
   }) async {
     final body = {'to': toPhone, 'text': text, 'channel': 'auto'};
     // One key per send attempt so a network retry is never charged twice.
-    final headers = {'Idempotency-Key': idempotencyKey ?? generateIdempotencyKey()};
+    final headers = {
+      'Idempotency-Key': idempotencyKey ?? generateIdempotencyKey(),
+    };
     final sandbox = await _storage.read(StorageKeys.sendMode) == 'sandbox';
     dynamic response;
     try {
-      response = await _api.post(_sendPath(sandbox), body: body, headers: headers);
+      response = await _api.post(
+        _sendPath(sandbox),
+        body: body,
+        headers: headers,
+      );
     } on ApiException catch (e) {
       // The server only allows one of the two endpoints depending on
       // SENTDM_SANDBOX_MODE; switch and remember on the mode error.
       if (e.statusCode != 400 || !e.hasField('sandbox')) rethrow;
       await _storage.write(StorageKeys.sendMode, sandbox ? 'live' : 'sandbox');
-      response = await _api.post(_sendPath(!sandbox), body: body, headers: headers);
+      response = await _api.post(
+        _sendPath(!sandbox),
+        body: body,
+        headers: headers,
+      );
     }
 
     final data = ApiClient.unwrap(response);
-    final message = data is Map ? Map<String, dynamic>.from(data).obj('message') : <String, dynamic>{};
+    final message = data is Map
+        ? Map<String, dynamic>.from(data).obj('message')
+        : <String, dynamic>{};
     return MessageModel.fromSent(message, text);
   }
 
@@ -81,5 +96,12 @@ class MessagesRepositoryImpl implements IMessagesRepository {
       sandbox ? ApiEndpoints.sentdmSendSandbox : ApiEndpoints.sentdmSend;
 
   @override
-  Future<void> toggleAiAutoReply(String conversationId, bool enabled) async {}
+  Future<void> setAiAutoReply(String leadId, bool enabled) async {
+    await _api.patch(ApiEndpoints.lead(leadId), body: {'ai_enabled': enabled});
+  }
+
+  @override
+  Future<void> markRead(String leadId) async {
+    await _api.post(ApiEndpoints.leadMarkRead(leadId));
+  }
 }

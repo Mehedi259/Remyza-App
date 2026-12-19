@@ -14,7 +14,11 @@ class LeadsRepositoryImpl implements ILeadsRepository {
   final Map<String, List<ActivityModel>> _localActivities = {};
 
   @override
-  Future<LeadsPage> getLeads({String? stage, String? search, int page = 1}) async {
+  Future<LeadsPage> getLeads({
+    String? stage,
+    String? search,
+    int page = 1,
+  }) async {
     final body = await _api.get(
       ApiEndpoints.leads,
       query: {'stage': stage, 'search': search, 'page': page},
@@ -34,7 +38,9 @@ class LeadsRepositoryImpl implements ILeadsRepository {
     if (body is! Map) return null;
     final lead = LeadModel.fromJson(Map<String, dynamic>.from(body));
     final local = localActivities(id);
-    return local.isEmpty ? lead : lead.copyWith(activities: [...local, ...lead.activities]);
+    return local.isEmpty
+        ? lead
+        : lead.copyWith(activities: [...local, ...lead.activities]);
   }
 
   @override
@@ -49,14 +55,30 @@ class LeadsRepositoryImpl implements ILeadsRepository {
   @override
   Future<LeadStats> getStats() async {
     final body = await _api.get(ApiEndpoints.leadsStats);
-    final json = body is Map ? Map<String, dynamic>.from(body) : <String, dynamic>{};
+    final json = body is Map
+        ? Map<String, dynamic>.from(body)
+        : <String, dynamic>{};
     return LeadStats(
       total: json.integer('total'),
       hot: json.integer('hot'),
       warm: json.integer('warm'),
       cold: json.integer('cold'),
       optedOut: json.integer('opted_out'),
+      messagesSent: json.integer('messages_sent'),
+      aiReplies: json.integer('ai_replies'),
     );
+  }
+
+  @override
+  Future<ActivityModel> addNote(String leadId, String text) async {
+    final body = await _api.post(
+      ApiEndpoints.leadNotes(leadId),
+      body: {'text': text},
+    );
+    final json = body is Map
+        ? Map<String, dynamic>.from(body)
+        : <String, dynamic>{};
+    return ActivityModel.fromJson(json);
   }
 
   @override

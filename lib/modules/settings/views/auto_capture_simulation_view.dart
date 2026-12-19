@@ -212,41 +212,45 @@ class AutoCaptureSimulationView extends GetView<AutoCaptureController> {
                   ),
                 ],
               ),
-              GestureDetector(
-                onTap: controller.copyNumberToClipboard,
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 12.w,
-                    vertical: 6.h,
-                  ),
-                  decoration: ShapeDecoration(
-                    color: const Color(0xFFF3E8FF),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.content_copy_rounded,
-                        color: const Color(0xFF7C3AED),
-                        size: 12.r,
-                      ),
-                      SizedBox(width: 6.w),
-                      Text(
-                        'Copy',
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          color: const Color(0xFF7C3AED),
-                          fontSize: 11.sp,
-                          fontWeight: FontWeight.w700,
-                          height: 1.50,
+              Obx(
+                () => controller.hasNumber.value
+                    ? GestureDetector(
+                        onTap: controller.copyNumberToClipboard,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 12.w,
+                            vertical: 6.h,
+                          ),
+                          decoration: ShapeDecoration(
+                            color: const Color(0xFFF3E8FF),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10.r),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.content_copy_rounded,
+                                color: const Color(0xFF7C3AED),
+                                size: 12.r,
+                              ),
+                              SizedBox(width: 6.w),
+                              Text(
+                                'Copy',
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  color: const Color(0xFF7C3AED),
+                                  fontSize: 11.sp,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.50,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
+                      )
+                    : const SizedBox.shrink(),
               ),
             ],
           ),

@@ -368,6 +368,13 @@ void main() {
     expect(Get.find<ChatController>().conversationId, '1');
     expect(find.text('John Doe'), findsWidgets);
     await capture(tester, 'chat');
+    // The reply box is open by default; the menu hides and reopens it.
+    expect(find.byType(TextField), findsOneWidget);
+    await tester.tap(find.byTooltip('Conversation options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hide reply box'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
     await tester.tap(find.byTooltip('Conversation options'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Write a reply'));

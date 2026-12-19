@@ -20,6 +20,19 @@ class DateFormatter {
   static String shortDate(DateTime? date) =>
       date == null ? '' : DateFormat('MMM d, yyyy').format(date);
 
+  /// Day heading for message lists: `Today`, `Yesterday`, or a date.
+  static String dayLabel(DateTime? date, {DateTime? now}) {
+    if (date == null) return '';
+    final today = now ?? DateTime.now();
+    final d = DateTime(date.year, date.month, date.day);
+    final t = DateTime(today.year, today.month, today.day);
+    final days = t.difference(d).inDays;
+    if (days == 0) return 'Today';
+    if (days == 1) return 'Yesterday';
+    if (date.year == today.year) return DateFormat('EEE, MMM d').format(date);
+    return DateFormat('MMM d, yyyy').format(date);
+  }
+
   /// Compact relative time used in lists: `now`, `2m`, `3h`, `Yesterday`,
   /// `4d`, then a date.
   static String compact(DateTime? date) {

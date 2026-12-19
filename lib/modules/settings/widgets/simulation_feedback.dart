@@ -106,7 +106,7 @@ class _SuccessCard extends StatelessWidget {
             ),
             SizedBox(height: 16.h),
             Text(
-              'Lead captured!',
+              'That\'s how auto-capture works',
               style: TextStyle(
                 fontFamily: 'Inter',
                 color: const Color(0xFF0F172A),
@@ -116,7 +116,7 @@ class _SuccessCard extends StatelessWidget {
             ),
             SizedBox(height: 6.h),
             Text(
-              'Your auto-capture pipeline ran successfully.',
+              'This was a preview with a sample message. Real texts to your Chesera number are captured the same way.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Inter',

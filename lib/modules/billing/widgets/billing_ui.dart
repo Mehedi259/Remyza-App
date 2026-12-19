@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/snackbar_helper.dart';
+import 'package:remyza/core/constants/app_routes.dart';
 
 /// Shared look for the billing screens (matches My Plan).
 class BillingColors {
@@ -93,7 +94,8 @@ PreferredSizeWidget billingAppBar(
           button: true,
           label: close ? 'Close' : 'Back',
           child: GestureDetector(
-            onTap: () => context.canPop() ? context.pop() : null,
+            onTap: () =>
+                context.canPop() ? context.pop() : context.go(AppRoutes.home),
             child: Container(
               width: 32.r,
               height: 32.r,

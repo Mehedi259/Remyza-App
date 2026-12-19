@@ -524,7 +524,7 @@ class MyPlanView extends StatelessWidget {
             const Color(0xFF0EA5E9),
           ),
           _usageRow(
-            'Leads captured',
+            'Total leads (all time)',
             '$leadsCaptured',
             const Color(0xFF22C55E),
           ),

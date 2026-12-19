@@ -191,7 +191,7 @@ class _SetupFieldState extends State<SetupField> {
               validator: (value) {
                 final v = (value ?? '').trim();
                 if (widget.required && v.isEmpty) {
-                  return '${widget.label} is required';
+                  return '${widget.label.replaceAll(RegExp(r'\s*\*$'), '')} is required';
                 }
                 if (v.isEmpty) return null;
                 if (widget.keyboardType == TextInputType.emailAddress &&

@@ -118,7 +118,13 @@ class _BusinessSetupViewState extends State<BusinessSetupView> {
           logoFilename: _logoName,
         );
         SnackbarHelper.showSuccess('Business profile saved.');
-        if (mounted) context.go(AppRoutes.home);
+        if (!mounted) return;
+        // Opened from Settings → Business Info: go back there.
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go(AppRoutes.home);
+        }
       }
     } on ApiException catch (e) {
       SnackbarHelper.showError(e.message);
@@ -150,7 +156,11 @@ class _BusinessSetupViewState extends State<BusinessSetupView> {
     } else if (context.canPop()) {
       context.pop();
     } else {
-      context.go(AppRoutes.personalInfo);
+      // Right after sign-up there is nothing to go back to: the account
+      // already exists, and the app needs a business profile to work.
+      SnackbarHelper.showInfo(
+        'Finish your business setup to start using Chesera.',
+      );
     }
   }
 
@@ -262,7 +272,11 @@ class _BusinessSetupViewState extends State<BusinessSetupView> {
             child: CircleAvatar(
               radius: 17.r,
               backgroundColor: AppColors.primary,
-              child: Icon(Icons.person_outline, color: Colors.white, size: 19.r),
+              child: Icon(
+                Icons.person_outline,
+                color: Colors.white,
+                size: 19.r,
+              ),
             ),
           ),
         ],
@@ -816,9 +830,13 @@ class WhatsAppFields extends StatelessWidget {
     super.key,
     required this.controller,
     this.required = true,
+    this.hasSavedToken = false,
   });
   final BusinessSetupController controller;
   final bool required;
+
+  /// A token is already stored; leaving the field empty keeps it.
+  final bool hasSavedToken;
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -864,7 +882,9 @@ class WhatsAppFields extends StatelessWidget {
         icon: Icons.badge_outlined,
       ),
       SetupField(
-        label: required ? 'WhatsApp Phone Number ID *' : 'WhatsApp Phone Number ID',
+        label: required
+            ? 'WhatsApp Phone Number ID *'
+            : 'WhatsApp Phone Number ID',
         required: required,
         controller: controller.field('whatsappPhoneId'),
         hint: 'e.g. 102938475610293',
@@ -872,10 +892,14 @@ class WhatsAppFields extends StatelessWidget {
         icon: Icons.phone_android,
       ),
       SetupField(
-        label: required ? 'WhatsApp Access Token *' : 'WhatsApp Access Token',
-        required: required,
+        label: required && !hasSavedToken
+            ? 'WhatsApp Access Token *'
+            : 'WhatsApp Access Token',
+        required: required && !hasSavedToken,
         controller: controller.field('accessToken'),
-        hint: 'system-user-permanent-access-token',
+        hint: hasSavedToken
+            ? 'Saved. Leave empty to keep it.'
+            : 'system-user-permanent-access-token',
         secret: true,
         icon: Icons.key,
       ),

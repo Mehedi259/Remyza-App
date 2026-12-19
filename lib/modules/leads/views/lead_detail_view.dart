@@ -11,6 +11,8 @@ import '../../../../data/models/lead_model.dart';
 import '../../../../data/models/activity_model.dart';
 import '../../../../data/models/message_model.dart';
 import '../controllers/lead_detail_controller.dart';
+import '../../messages/widgets/date_divider.dart';
+import 'package:remyza/core/utils/date_formatter.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // MAIN VIEW
@@ -511,10 +513,73 @@ class _ActivityTabContent extends StatelessWidget {
             );
           }),
           SizedBox(height: 20.h),
-
-          // Quick note input
+          _NoteInput(controller: controller),
+          SizedBox(height: 20.h),
         ],
       ),
+    );
+  }
+}
+
+class _NoteInput extends StatelessWidget {
+  final LeadDetailController controller;
+  const _NoteInput({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: controller.noteInputController,
+            minLines: 1,
+            maxLines: 4,
+            maxLength: 2000,
+            textInputAction: TextInputAction.newline,
+            decoration: InputDecoration(
+              hintText: 'Add a note about this lead',
+              counterText: '',
+              isDense: true,
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 14.w,
+                vertical: 12.h,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12.r),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12.r),
+                borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: 8.w),
+        Obx(
+          () => IconButton.filled(
+            tooltip: 'Save note',
+            onPressed: controller.isSavingNote.value
+                ? null
+                : controller.addNote,
+            style: IconButton.styleFrom(
+              backgroundColor: const Color(0xFF2563EB),
+            ),
+            icon: controller.isSavingNote.value
+                ? SizedBox(
+                    width: 18.r,
+                    height: 18.r,
+                    child: const CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.send_rounded, color: Colors.white),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -544,15 +609,31 @@ class _ActivityBulletItem extends StatelessWidget {
           ),
           SizedBox(width: 12.w),
           Expanded(
-            child: Text(
-              activity.title,
-              style: TextStyle(
-                color: const Color(0xFF0F172A),
-                fontSize: 14.sp,
-                fontFamily: 'Inter',
-                fontWeight: FontWeight.w500,
-                height: 1.43,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  activity.title,
+                  style: TextStyle(
+                    color: const Color(0xFF0F172A),
+                    fontSize: 14.sp,
+                    fontFamily: 'Inter',
+                    fontWeight: FontWeight.w500,
+                    height: 1.43,
+                  ),
+                ),
+                if (activity.description.isNotEmpty &&
+                    activity.description != activity.title)
+                  Text(
+                    activity.description,
+                    style: TextStyle(
+                      color: const Color(0xFF64748B),
+                      fontSize: 13.sp,
+                      fontFamily: 'Inter',
+                      height: 1.4,
+                    ),
+                  ),
+              ],
             ),
           ),
           Text(
@@ -583,45 +664,7 @@ class _ConversationTabContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        SizedBox(height: 16.h),
-        // Date separator
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 26.w),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                width: 100.w,
-                height: 1,
-                color: const Color(0xFFE2E8F0),
-              ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-                decoration: ShapeDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                ),
-                child: Text(
-                  'Today',
-                  style: TextStyle(
-                    color: const Color(0xFF94A3B8),
-                    fontSize: 12.sp,
-                    fontFamily: 'Inter',
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-              ),
-              Container(
-                width: 100.w,
-                height: 1,
-                color: const Color(0xFFE2E8F0),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(height: 16.h),
+        SizedBox(height: 8.h),
         // Messages
         Obx(() {
           final msgs = controller.messages;
@@ -629,9 +672,16 @@ class _ConversationTabContent extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 26.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: msgs
-                  .map((m) => _BubbleItem(msg: m, lead: lead))
-                  .toList(),
+              children: [
+                for (var i = 0; i < msgs.length; i++) ...[
+                  if (msgs[i].createdAt != null &&
+                      startsNewDay(msgs.map((m) => m.createdAt).toList(), i))
+                    DateDivider(
+                      label: DateFormatter.dayLabel(msgs[i].createdAt),
+                    ),
+                  _BubbleItem(msg: msgs[i], lead: lead),
+                ],
+              ],
             ),
           );
         }),

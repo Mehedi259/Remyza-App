@@ -39,7 +39,7 @@ class ContactFormView extends GetView<ContactFormController> {
           ),
         ),
         title: Text(
-          'Contacts',
+          'Add Contact',
           style: TextStyle(
             color: const Color(0xFF021649),
             fontSize: 18.sp,

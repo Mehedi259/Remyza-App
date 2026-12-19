@@ -11,7 +11,11 @@ import '../../../core/services/session_service.dart';
 import '../../../core/utils/snackbar_helper.dart';
 
 class SendEmailView extends StatefulWidget {
-  const SendEmailView({super.key});
+  /// Prefills the form, e.g. for a number-change request.
+  final String? initialSubject;
+  final String? initialMessage;
+
+  const SendEmailView({super.key, this.initialSubject, this.initialMessage});
 
   @override
   State<SendEmailView> createState() => _SendEmailViewState();
@@ -33,6 +37,8 @@ class _SendEmailViewState extends State<SendEmailView> {
   void initState() {
     super.initState();
     _emailController.text = Get.find<SessionService>().user.value?.email ?? '';
+    _subjectController.text = widget.initialSubject ?? '';
+    _messageController.text = widget.initialMessage ?? '';
   }
 
   @override

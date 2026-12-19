@@ -27,6 +27,17 @@ class SnackbarHelper {
     );
   }
 
+  /// Neutral notice, for guidance rather than success or failure.
+  static void showInfo(String message) {
+    _showSnackBar(
+      message: message,
+      backgroundColor: const Color(0xFFF8FAFC),
+      textColor: const Color(0xFF334155),
+      icon: Icons.info_outline_rounded,
+      iconColor: const Color(0xFF64748B),
+    );
+  }
+
   static void _showSnackBar({
     required String message,
     required Color backgroundColor,
@@ -44,11 +55,7 @@ class SnackbarHelper {
       SnackBar(
         content: Row(
           children: [
-            Icon(
-              icon,
-              color: iconColor,
-              size: 20.r,
-            ),
+            Icon(icon, color: iconColor, size: 20.r),
             SizedBox(width: 10.w),
             Expanded(
               child: Text(

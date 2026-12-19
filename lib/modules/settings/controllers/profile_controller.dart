@@ -9,6 +9,7 @@ import '../../../../core/interfaces/i_settings_repository.dart';
 import '../../../../core/services/session_service.dart';
 import '../../../../core/utils/snackbar_helper.dart';
 import '../../../../data/models/user_model.dart';
+import 'package:remyza/core/utils/dial_codes.dart';
 
 class ProfileController extends GetxController {
   final ISettingsRepository _repository = Get.find<ISettingsRepository>();
@@ -22,6 +23,7 @@ class ProfileController extends GetxController {
   final RxnString profilePictureUrl = RxnString();
   final Rx<Country> selectedCountry = Country.parse('US').obs;
   final RxBool isSaving = false.obs;
+  final Rxn<DateTime> createdAt = Rxn<DateTime>();
 
   final ImagePicker _picker = ImagePicker();
 
@@ -71,13 +73,36 @@ class ProfileController extends GetxController {
     timeZoneController.text = user.timezone;
     profilePictureUrl.value = user.profilePicture;
 
-    final code = user.countryCode.replaceAll('+', '');
-    final country = code.isEmpty ? null : CountryParser.tryParsePhoneCode(code);
+    final country = _countryFor(user);
     if (country != null) selectedCountry.value = country;
+    createdAt.value = user.createdAt;
     final prefix = '+${selectedCountry.value.phoneCode}';
     phoneController.text = user.phoneNumber.startsWith(prefix)
         ? user.phoneNumber.substring(prefix.length)
         : user.phoneNumber;
+  }
+
+  /// The user's country: their saved country when it matches the dial code,
+  /// otherwise the main country for that code (+1 → US, +44 → GB).
+  static Country? _countryFor(UserModel user) {
+    final code = user.countryCode.replaceAll('+', '');
+    if (code.isEmpty) return null;
+    Country? saved;
+    try {
+      saved = user.country.isEmpty
+          ? null
+          : CountryParser.tryParse(user.country);
+    } catch (_) {}
+    if (saved != null && saved.phoneCode == code) return saved;
+    final iso = pickerSelectionForDialCode('+$code');
+    try {
+      return iso.startsWith('+')
+          ? CountryParser.tryParsePhoneCode(code)
+          : CountryParser.tryParseCountryCode(iso);
+    } catch (_) {
+      // Several countries share this code; keep the current selection.
+      return null;
+    }
   }
 
   void pickImage(ImageSource source) async {

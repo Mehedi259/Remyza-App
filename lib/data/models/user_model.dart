@@ -1,3 +1,4 @@
+import '../../core/utils/date_formatter.dart';
 import '../../core/utils/extensions.dart';
 
 class UserModel {
@@ -12,6 +13,7 @@ class UserModel {
   final String? profilePicture;
   final String userType;
   final bool isPhoneVerified;
+  final DateTime? createdAt;
 
   const UserModel({
     required this.id,
@@ -25,6 +27,7 @@ class UserModel {
     this.profilePicture,
     this.userType = 'CLIENT',
     this.isPhoneVerified = false,
+    this.createdAt,
   });
 
   String get firstName => fullName.trim().split(RegExp(r'\s+')).first;
@@ -43,6 +46,7 @@ class UserModel {
       profilePicture: (picture == null || picture.isEmpty) ? null : picture,
       userType: json.str('user_type'),
       isPhoneVerified: json.boolean('is_phone_verified'),
+      createdAt: DateFormatter.parse(json['created_at']),
     );
   }
 }

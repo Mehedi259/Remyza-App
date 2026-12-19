@@ -7,8 +7,16 @@ import 'stat_card.dart';
 class StatsRow extends StatelessWidget {
   final int totalLeads;
   final int activeLeads;
+  final int messagesSent;
+  final int aiReplies;
 
-  const StatsRow({super.key, this.totalLeads = 0, this.activeLeads = 0});
+  const StatsRow({
+    super.key,
+    this.totalLeads = 0,
+    this.activeLeads = 0,
+    this.messagesSent = 0,
+    this.aiReplies = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,15 +32,14 @@ class StatsRow extends StatelessWidget {
             value: format.format(totalLeads),
             label: 'Total Leads',
           ),
-          // TODO(api): no endpoint for messages sent / AI replies counts.
-          const StatCard(
+          StatCard(
             iconPath: CustomAssets.messageSent,
-            value: '—',
+            value: format.format(messagesSent),
             label: 'Messages Sent',
           ),
-          const StatCard(
+          StatCard(
             iconPath: CustomAssets.replies,
-            value: '—',
+            value: format.format(aiReplies),
             label: 'AI Replies',
           ),
           StatCard(

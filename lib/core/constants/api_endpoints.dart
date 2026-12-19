@@ -49,6 +49,8 @@ class ApiEndpoints {
   static const String leads = '/leads/';
   static String lead(String id) => '/leads/$id/';
   static String leadConversation(String id) => '/leads/$id/conversation/';
+  static String leadMarkRead(String id) => '/leads/$id/mark-read/';
+  static String leadNotes(String id) => '/leads/$id/notes/';
   static const String leadsInbox = '/leads/inbox/';
   static const String leadsStats = '/leads/stats/';
 
@@ -71,8 +73,7 @@ class ApiEndpoints {
       '/notifications/$id/mark-read/';
   static const String notificationsMarkAllRead =
       '/notifications/mark-all-read/';
-  static const String notificationsUnreadCount =
-      '/notifications/unread-count/';
+  static const String notificationsUnreadCount = '/notifications/unread-count/';
   static const String notificationsClearRead = '/notifications/clear-read/';
 
   // ─── Billing (IAP + credits) ─────────────────────────────────────────────

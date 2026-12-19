@@ -1,0 +1,3 @@
+{ "success": false, "code": "invalid_purchase", "message": "We couldn't verify this purchase.",
+  "data": { "state": "invalid_purchase", "kind": "credit_pack", "credits_granted": 0,
+            "finish_transaction": true, "store_finalized": false } }

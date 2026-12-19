@@ -1,0 +1,9 @@
+{ "success": true, "code": "granted", "data": {
+  "state": "granted", "kind": "credit_pack", "credits_granted": 250,
+  "finish_transaction": true, "store_finalized": false,
+  "wallet": { "balance": 992, "breakdown": { "current_month": 600, "rollover": 92, "trial": 0, "bonus": 0, "purchased": 300 },
+              "low_balance": false, "can_send": true, "sending_blocked_reason": null, "paused_followups": 0,
+              "trial": { "granted": true, "credits_granted": 50, "demo_available": false },
+              "setup_fee": { "required": false, "paid": false } },
+  "subscription": { "status": "active", "is_entitled": true, "platform": "apple", "will_renew": true }
+} }

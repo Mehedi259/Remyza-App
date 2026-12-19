@@ -1,0 +1,10 @@
+{ "success": true, "data": {
+  "results": [
+    { "success": true, "code": "already_granted",
+      "data": { "state": "already_granted", "kind": "subscription", "credits_granted": 0, "finish_transaction": true, "store_finalized": true } },
+    { "success": false, "code": "store_unavailable", "message": "The store is unavailable. Try again later.",
+      "data": { "finish_transaction": false } }
+  ],
+  "wallet": { "balance": 742, "breakdown": {}, "can_send": true },
+  "subscription": { "status": "active", "is_entitled": true, "platform": "google", "will_renew": true }
+} }

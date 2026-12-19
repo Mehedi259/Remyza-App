@@ -1,0 +1,3 @@
+{ "success": true, "data": { "sent": true, "to": "+1555•••0142", "credits_charged": 1, "demo_lead_id": 812,
+  "wallet": { "balance": 49, "breakdown": { "trial": 49 }, "can_send": true,
+              "trial": { "granted": true, "credits_granted": 50, "demo_available": true } } } }

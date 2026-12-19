@@ -1,0 +1,12 @@
+{ "count": 57, "next": "https://api.trychesera.com/api/v1/billing/wallet/transactions/?page=2", "previous": null,
+  "results": [
+    { "id": 981, "kind": "debit", "status": "settled", "amount": -2, "waived": 0,
+      "usage_type": "sms_outbound", "purpose": "direct", "channel": "sms",
+      "units": 2, "unit_rate": 1, "counterparty": "+1555•••0142",
+      "lead_id": 44, "balance_after": 742, "created_at": "2026-11-09T14:03:11Z",
+      "description": "SMS to Jane Doe · 2 segments" },
+    { "id": 975, "kind": "grant", "status": "settled", "amount": 250, "usage_type": null,
+      "description": "Top-up · 250 credits (App Store)", "balance_after": 744, "created_at": "2026-11-08T09:00:00Z" },
+    { "id": 970, "kind": "expire", "status": "settled", "amount": -40, "usage_type": null,
+      "description": "Rollover credits expired", "balance_after": 494, "created_at": "2026-11-01T10:00:00Z" }
+  ] }

@@ -1,0 +1,13 @@
+{ "success": true, "data": {
+  "status": "active",
+  "is_entitled": true,
+  "platform": "apple",
+  "product_id": "chesera_pro_monthly",
+  "plan_code": "chesera_pro",
+  "current_period_start": "2026-11-01T10:00:00Z",
+  "current_period_end": "2026-12-01T10:00:00Z",
+  "will_renew": true,
+  "grace_period_ends_at": null,
+  "is_test": false,
+  "manage_url": "https://apps.apple.com/account/subscriptions"
+} }

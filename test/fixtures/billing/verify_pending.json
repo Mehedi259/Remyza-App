@@ -1,0 +1,3 @@
+{ "success": true, "code": "purchase_pending", "data": {
+  "state": "purchase_pending", "kind": "credit_pack", "credits_granted": 0,
+  "finish_transaction": false, "store_finalized": false } }

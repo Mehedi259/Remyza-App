@@ -1,0 +1,4 @@
+{ "success": false, "code": "purchase_owned_by_other_account",
+  "message": "This subscription belongs to another account.",
+  "data": { "state": "purchase_owned_by_other_account", "kind": "subscription", "credits_granted": 0,
+            "finish_transaction": true, "store_finalized": false } }

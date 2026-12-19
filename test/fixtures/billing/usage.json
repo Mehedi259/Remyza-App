@@ -1,0 +1,8 @@
+{ "success": true, "data": {
+  "period": { "start": "2026-11-01T10:00:00Z", "end": "2026-12-01T10:00:00Z" },
+  "totals": { "credits_used": 258, "credits_waived": 3, "messages_sent": 120, "messages_received": 98 },
+  "by_type": [
+    { "usage_type": "sms_outbound", "count": 120, "units": 140, "credits": 140 },
+    { "usage_type": "sms_inbound", "count": 98, "units": 98, "credits": 95 },
+    { "usage_type": "whatsapp_conversation_inbound", "count": 23, "units": 23, "credits": 23 }
+  ] } }

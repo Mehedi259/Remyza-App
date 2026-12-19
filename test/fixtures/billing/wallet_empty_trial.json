@@ -1,0 +1,18 @@
+{
+  "success": true,
+  "data": {
+    "balance": 0,
+    "breakdown": { "current_month": 0, "rollover": 0, "trial": 0, "bonus": 0, "purchased": 0 },
+    "next_expiry": null,
+    "reference_allowance": 50,
+    "low_balance_threshold": 10,
+    "low_balance": true,
+    "can_send": false,
+    "sending_blocked_reason": "subscription_required",
+    "enforcement_mode": "enforce",
+    "paused_followups": 3,
+    "trial": { "granted": true, "credits_granted": 50, "demo_available": true },
+    "setup_fee": { "required": false, "paid": false },
+    "subscription": { "status": "none", "is_entitled": false, "platform": null, "will_renew": false, "is_test": false }
+  }
+}

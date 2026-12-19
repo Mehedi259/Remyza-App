@@ -1,0 +1,6 @@
+{
+  "success": "False",
+  "code": "insufficient_credits",
+  "message": "You're out of credits. Top up to keep sending - incoming messages still arrive.",
+  "data": { "required": "2", "available": "1", "subscription_active": "True", "can_buy_topups": "True" }
+}

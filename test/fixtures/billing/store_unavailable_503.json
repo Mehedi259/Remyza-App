@@ -1,0 +1,2 @@
+{ "success": false, "code": "store_unavailable", "message": "The store is unavailable. Try again later.",
+  "data": { "state": "store_unavailable", "finish_transaction": false, "store_finalized": false } }

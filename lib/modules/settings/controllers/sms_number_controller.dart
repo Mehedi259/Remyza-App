@@ -1,0 +1,76 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:get/get.dart';
+import '../../../core/errors/app_exceptions.dart';
+import '../../../core/interfaces/i_business_repository.dart';
+import '../../../core/interfaces/i_settings_repository.dart';
+import '../../../core/services/credits_service.dart';
+import '../../../core/utils/snackbar_helper.dart';
+import '../../../data/models/settings_models.dart';
+
+class SmsNumberController extends GetxController {
+  final ISettingsRepository _settings = Get.find<ISettingsRepository>();
+
+  final Rxn<CheseraNumberModel> number = Rxn<CheseraNumberModel>();
+  final RxBool isLoading = false.obs;
+
+  String get displayNumber => number.value?.phoneNumber ?? 'Not assigned yet';
+  bool get isAssigned => number.value?.phoneNumber != null;
+  bool get isActive => number.value?.smsRcsActive ?? false;
+
+  String get statusLabel {
+    if (isActive) return 'Active';
+    switch (number.value?.status) {
+      case 'assigned':
+        return 'Assigned';
+      case 'needs_attention':
+        return 'Needs attention';
+      default:
+        return 'Pending';
+    }
+  }
+
+  Uint8List? get qrBytes {
+    final data = number.value?.qrCodeBase64;
+    if (data == null) return null;
+    try {
+      return base64Decode(data.split(',').last);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    load();
+  }
+
+  Future<void> load() async {
+    try {
+      isLoading.value = number.value == null;
+      number.value = await _settings.getCheseraNumber();
+    } on ApiException catch (e) {
+      SnackbarHelper.showError(e.message);
+    } finally {
+      isLoading.value = false;
+    }
+    if (Get.isRegistered<CreditsService>()) {
+      await Get.find<CreditsService>().refreshAll();
+    }
+  }
+
+  /// Pulls the latest Sender Profile status from Sent.dm, then reloads.
+  /// Sync needs a paid subscription; without one the plain reload still runs.
+  Future<void> refreshNumber() async {
+    try {
+      await Get.find<IBusinessRepository>().syncSenderProfile();
+    } on ApiException catch (e) {
+      // 403 setup_fee_required / subscription_required are shown by the
+      // billing section (refreshed in load()).
+      if (!e.isForbidden && !e.isNotFound) SnackbarHelper.showError(e.message);
+    }
+    await load();
+  }
+}

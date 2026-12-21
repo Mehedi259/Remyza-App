@@ -45,8 +45,19 @@ class CreditsService extends GetxService {
   bool get canBuyPacks =>
       isEntitled || !(catalog.value?.topupsRequireActiveSubscription ?? true);
 
-  /// Trial user: not entitled and holding the free starter credits.
+  /// Legacy starter user: not entitled and holding free starter leads.
   bool get isTrial => !isEntitled && (wallet.value?.trial.granted ?? false);
+
+  /// Subscribed and still inside the store's free trial (no phone number
+  /// until the first payment goes through).
+  bool get inFreeTrial =>
+      (subscription.value?.isTrial ?? false) ||
+      (isEntitled && (wallet.value?.trial.active ?? false));
+
+  /// When the free trial ends (subscription first, then the wallet).
+  DateTime? get freeTrialEndsAt =>
+      subscription.value?.trialEndsAt ?? wallet.value?.trial.endsAt;
+
   int get pausedFollowups => wallet.value?.pausedFollowups ?? 0;
   bool get setupFeeDue =>
       isEntitled &&

@@ -63,6 +63,23 @@ void main() {
     expect(c.canBuyPacks, isTrue);
   });
 
+  test('free trial: entitled, in trial, trial end date', () async {
+    final c = build(
+      MockBillingRepository(wallet: WalletModel.fromJson(billingFixtureData('wallet_free_trial'))),
+    );
+    await c.refreshAll();
+    expect(c.isEntitled, isTrue);
+    expect(c.inFreeTrial, isTrue);
+    expect(c.isTrial, isFalse); // legacy starter state is for unsubscribed users
+    expect(c.freeTrialEndsAt!.toUtc(), DateTime.utc(2026, 12, 28, 10));
+  });
+
+  test('paid subscriber is not in the free trial', () async {
+    final c = build(MockBillingRepository());
+    await c.refreshAll();
+    expect(c.inFreeTrial, isFalse);
+  });
+
   test('wallet refreshes are throttled', () async {
     final billing = MockBillingRepository();
     final c = build(billing, debounce: const Duration(milliseconds: 50));

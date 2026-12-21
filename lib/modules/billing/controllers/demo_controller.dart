@@ -59,7 +59,7 @@ class DemoController extends GetxController {
       } else if (e.code == BillingCodes.demoUnavailable) {
         unavailable.value = true;
       } else if (e.isPaymentRequired) {
-        SnackbarHelper.showError('Your starter credits are used up.');
+        SnackbarHelper.showError('Your free starter leads are used up.');
         AppRouter.router.push(AppRoutes.paywall);
       } else {
         SnackbarHelper.showError(e.message);

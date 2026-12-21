@@ -10,8 +10,8 @@ import '../../../data/models/billing_models.dart';
 import '../controllers/paywall_controller.dart';
 import '../widgets/billing_copy.dart';
 import '../widgets/billing_ui.dart';
-import '../widgets/credit_cost_table.dart';
 import '../widgets/credits_balance_card.dart';
+import '../widgets/lead_definition_card.dart';
 import '../widgets/legal_links_row.dart';
 import '../widgets/plan_feature_list.dart';
 import '../widgets/purchase_progress_overlay.dart';
@@ -81,12 +81,8 @@ class _Offer extends StatelessWidget {
     final price = controller.price;
     final setupPrice = controller.setupFeePrice;
     final isIOS = controller.iap.isIOS;
-    final features = plan.features.isNotEmpty
-        ? plan.features
-        : [
-            '${formatCredits(plan.monthlyCredits)} credits every month',
-            BillingCopy.numbers(plan.dedicatedNumbers),
-          ];
+    final features = BillingCopy.planFeatures(plan);
+    final hasTrial = BillingCopy.hasTrial(catalog);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,10 +148,11 @@ class _Offer extends StatelessWidget {
         SizedBox(height: 20.h),
         PlanFeatureList(features: features),
         SizedBox(height: 4.h),
-        CreditCostTable(costs: catalog.creditCosts),
-        _Note(BillingCopy.rolloverLine(catalog.rollover)),
-        const _Note(BillingCopy.topupNeverExpires),
-        _Note(BillingCopy.etaLine(catalog)),
+        LeadDefinitionCard(catalog: catalog),
+        if (hasTrial) _TrialLine(BillingCopy.trialLine(catalog)),
+        _Note(BillingCopy.resetLine(catalog)),
+        _Note(BillingCopy.extraLeadsLine(plan.monthlyCredits)),
+        if (!hasTrial) _Note(BillingCopy.etaLine(catalog)),
         SizedBox(height: 20.h),
         if (controller.managedElsewhere)
           _Info(
@@ -165,9 +162,23 @@ class _Offer extends StatelessWidget {
           )
         else ...[
           BillingPrimaryButton(
-            label: price == null ? 'Subscribe' : 'Subscribe for $price/month',
+            label: BillingCopy.subscribeLabel(catalog, price),
             onPressed: price == null ? null : controller.subscribe,
           ),
+          if (hasTrial && price != null) ...[
+            SizedBox(height: 8.h),
+            Center(
+              child: Text(
+                'Then $price/month. Cancel anytime.',
+                textAlign: TextAlign.center,
+                style: billingText(
+                  12,
+                  weight: FontWeight.w600,
+                  color: BillingColors.body,
+                ),
+              ),
+            ),
+          ],
           if (setupPrice != null) ...[
             SizedBox(height: 8.h),
             Center(
@@ -205,8 +216,16 @@ class _Subscribed extends StatelessWidget {
   Widget _build(BuildContext context) {
     final sub = controller.subscription ?? SubscriptionStatusModel.none;
     final end = DateFormatter.shortDate(sub.currentPeriodEnd);
+    final trialEnd = DateFormatter.shortDate(
+      controller.credits.freeTrialEndsAt ?? sub.currentPeriodEnd,
+    );
+    final inTrial = controller.credits.inFreeTrial;
     final status = sub.hasPaymentProblem
         ? 'Payment problem'
+        : inTrial
+        ? (sub.isCanceling
+              ? 'Free trial — ends $trialEnd (auto-renew is off)'
+              : 'Free trial — ends $trialEnd')
         : sub.isCanceling
         ? 'Cancels on $end'
         : sub.currentPeriodEnd != null
@@ -240,7 +259,7 @@ class _Subscribed extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const BillingBadge('Active'),
+                  BillingBadge(inTrial ? 'Free trial' : 'Active'),
                 ],
               ),
               if (controller.price != null) ...[
@@ -256,6 +275,17 @@ class _Subscribed extends StatelessWidget {
               ],
               SizedBox(height: 8.h),
               Text(status, style: billingText(12, color: BillingColors.subtle)),
+              if (inTrial) ...[
+                SizedBox(height: 6.h),
+                Text(
+                  BillingCopy.numberAfterTrial,
+                  style: billingText(
+                    12,
+                    color: BillingColors.blue,
+                    height: 1.4,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -267,7 +297,7 @@ class _Subscribed extends StatelessWidget {
           SizedBox(height: 12.h),
         ],
         BillingPrimaryButton(
-          label: 'Buy credits',
+          label: 'Buy more leads',
           onPressed: () => context.push(AppRoutes.buyCredits),
         ),
         SizedBox(height: 10.h),
@@ -294,6 +324,45 @@ class _Note extends StatelessWidget {
     child: Text(
       text,
       style: billingText(12, color: BillingColors.subtle, height: 1.4),
+    ),
+  );
+}
+
+class _TrialLine extends StatelessWidget {
+  const _TrialLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    margin: EdgeInsets.only(top: 4.h, bottom: 2.h),
+    padding: EdgeInsets.all(12.w),
+    decoration: BoxDecoration(
+      color: BillingColors.greenSoft,
+      borderRadius: BorderRadius.circular(12.r),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          Icons.card_giftcard_rounded,
+          size: 18.r,
+          color: BillingColors.green,
+        ),
+        SizedBox(width: 10.w),
+        Expanded(
+          child: Text(
+            text,
+            style: billingText(
+              12,
+              weight: FontWeight.w600,
+              color: BillingColors.ink,
+              height: 1.5,
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }

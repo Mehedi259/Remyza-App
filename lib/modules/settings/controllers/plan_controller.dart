@@ -7,6 +7,7 @@ import '../../../core/interfaces/i_settings_repository.dart';
 import '../../../core/services/credits_service.dart';
 import '../../../core/services/iap_service.dart';
 import '../../../core/utils/snackbar_helper.dart';
+import '../../billing/widgets/billing_copy.dart';
 import '../../../data/models/billing_models.dart';
 import '../../../data/models/business_models.dart';
 import '../../../data/models/settings_models.dart';
@@ -17,6 +18,9 @@ enum ActivationAction {
   subscribe,
   editBusiness,
   paySetupFee,
+
+  /// Free trial: the number is set up after the first payment.
+  waitForTrialEnd,
   createProfile,
   completeProfile,
   createCampaign,
@@ -83,6 +87,9 @@ class PlanController extends GetxController {
       case 'compliance_required':
         return ActivationAction.editBusiness;
       case 'sender_profile_required':
+        // No number during the free trial; it's set up after the first
+        // payment (the backend answers 403 otherwise).
+        if (credits.inFreeTrial) return ActivationAction.waitForTrialEnd;
         // The one-time setup fee gates number activation (D3).
         return credits.setupFeeDue
             ? ActivationAction.paySetupFee
@@ -118,10 +125,14 @@ class PlanController extends GetxController {
       final result = await call();
       if (result.message.isNotEmpty) SnackbarHelper.showSuccess(result.message);
     } on ApiException catch (e) {
-      SnackbarHelper.showError(e.message);
+      // 403 number_requires_paid_subscription: still in the free trial.
+      final trialGate = e.code == BillingCodes.numberRequiresPaidSubscription;
+      SnackbarHelper.showError(
+        trialGate ? BillingCopy.numberAfterTrial : e.message,
+      );
       // 403 setup_fee_required / subscription_required: refresh so the
       // setup-fee step or the Subscribe action shows up.
-      if (e.isSetupFeeRequired || e.isSubscriptionRequired) {
+      if (trialGate || e.isSetupFeeRequired || e.isSubscriptionRequired) {
         await credits.refreshAll();
       }
     } finally {

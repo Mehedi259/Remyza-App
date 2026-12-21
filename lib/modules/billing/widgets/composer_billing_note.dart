@@ -9,15 +9,28 @@ import '../../../data/models/billing_models.dart';
 import 'billing_ui.dart';
 
 /// Whether the composer's send button should be disabled. Reading messages
-/// is never blocked. Demo chats spend starter credits, so only 0 blocks them.
+/// is never blocked, and messages aren't charged: running out of leads only
+/// stops the AI from answering new people, so it never disables the button
+/// (the server still decides and answers 402 if it must).
 bool isSendBlocked({bool isDemo = false}) {
   if (!Get.isRegistered<CreditsService>()) return false;
   final credits = Get.find<CreditsService>();
   if (credits.wallet.value == null) return false; // optimistic until loaded
-  return isDemo ? credits.isEmpty : !credits.canSend;
+  if (isDemo) return credits.isEmpty;
+  return !credits.canSend &&
+      credits.blockedReason != BillingCodes.insufficientCredits;
 }
 
-/// One-line hint + CTA above the composer when sending is blocked.
+/// Out of leads (the composer stays enabled but a notice is shown).
+bool _isOutOfLeads(CreditsService credits) {
+  final wallet = credits.wallet.value;
+  if (wallet == null) return false;
+  return wallet.sendingBlockedReason == BillingCodes.insufficientCredits ||
+      (credits.isEntitled && wallet.balance == 0);
+}
+
+/// One-line hint + CTA above the composer when sending is blocked or the
+/// account is out of leads.
 class ComposerBillingNote extends StatelessWidget {
   const ComposerBillingNote({super.key, this.isDemo = false});
 
@@ -28,7 +41,10 @@ class ComposerBillingNote extends StatelessWidget {
     if (!Get.isRegistered<CreditsService>()) return const SizedBox.shrink();
     final credits = Get.find<CreditsService>();
     return Obx(() {
-      if (!isSendBlocked(isDemo: isDemo)) return const SizedBox.shrink();
+      if (!isSendBlocked(isDemo: isDemo) &&
+          (isDemo || !_isOutOfLeads(credits))) {
+        return const SizedBox.shrink();
+      }
       final reason = isDemo
           ? BillingCodes.insufficientCredits
           : credits.blockedReason;
@@ -50,13 +66,13 @@ class ComposerBillingNote extends StatelessWidget {
           AppRoutes.myPlan,
         ),
         _ when isDemo => (
-          "You've used your starter credits.",
+          "You've used your free starter leads.",
           'See plan',
           AppRoutes.paywall,
         ),
         _ => (
-          "You're out of credits. Sending is paused.",
-          credits.canBuyPacks ? 'Buy credits' : 'See plan',
+          "You're out of leads. The AI won't reply to new people until you add more.",
+          credits.canBuyPacks ? 'Buy leads' : 'See plan',
           credits.canBuyPacks ? AppRoutes.buyCredits : AppRoutes.paywall,
         ),
       };

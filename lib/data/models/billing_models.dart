@@ -12,6 +12,11 @@ class BillingCodes {
   static const subscriptionRequired = 'subscription_required';
   static const setupFeeRequired = 'setup_fee_required';
   static const numberNotReady = 'number_not_ready';
+
+  /// 403 from number provisioning while the subscription is in its free
+  /// trial: the number is set up after the first payment.
+  static const numberRequiresPaidSubscription =
+      'number_requires_paid_subscription';
   static const numberNotAvailableForTestPurchase =
       'number_not_available_for_test_purchase';
 
@@ -64,6 +69,12 @@ class StoreProductRef {
   final String appleProductId;
   final String googleProductId;
   final String? googleBasePlanId;
+
+  /// Google Play offer id of the free-trial offer on the base plan
+  /// (e.g. `free-trial-7d`). Null when there is none.
+  final String? googleTrialOfferId;
+
+  /// Leads in a pack (the backend keeps the `credits` key).
   final int? credits;
   final String? badge;
   final String referencePriceUsd;
@@ -73,6 +84,7 @@ class StoreProductRef {
     required this.appleProductId,
     required this.googleProductId,
     this.googleBasePlanId,
+    this.googleTrialOfferId,
     this.credits,
     this.badge,
     this.referencePriceUsd = '',
@@ -89,6 +101,7 @@ class StoreProductRef {
       appleProductId: _opt(json['apple_product_id']) ?? code,
       googleProductId: _opt(json['google_product_id']) ?? code,
       googleBasePlanId: _opt(json['google_base_plan_id']),
+      googleTrialOfferId: _opt(json['google_trial_offer_id']),
       credits: _optInt(json['credits']),
       badge: _opt(json['badge']),
       referencePriceUsd: json.str('reference_price_usd'),
@@ -222,15 +235,31 @@ class RolloverInfo {
   );
 }
 
+/// Free trial offered with the subscription (store introductory offer).
 class TrialConfig {
   final bool enabled;
+
+  /// Leads included in the trial (the backend keeps the `credits` key).
   final int credits;
 
-  const TrialConfig({this.enabled = false, this.credits = 0});
+  /// Trial length in days (0 when the backend doesn't say).
+  final int days;
+
+  /// Whether a phone number is set up during the trial.
+  final bool includesNumber;
+
+  const TrialConfig({
+    this.enabled = false,
+    this.credits = 0,
+    this.days = 0,
+    this.includesNumber = false,
+  });
 
   factory TrialConfig.fromJson(Map<String, dynamic> json) => TrialConfig(
     enabled: json.boolean('enabled'),
     credits: json.integer('credits'),
+    days: json.integer('days'),
+    includesNumber: json.boolean('includes_number'),
   );
 }
 
@@ -271,6 +300,12 @@ class BillingCatalog {
   final int numberRetentionDaysAfterLapse;
   final LegalLinks legal;
 
+  /// What one balance unit is: `lead` (default) or the legacy `credit`.
+  final String unit;
+
+  /// Server text explaining what counts as a lead (may be empty).
+  final String leadDefinition;
+
   const BillingCatalog({
     required this.billingAccountToken,
     required this.plan,
@@ -283,6 +318,8 @@ class BillingCatalog {
     this.numberSetupEtaText = '',
     this.numberRetentionDaysAfterLapse = 0,
     this.legal = const LegalLinks(),
+    this.unit = 'lead',
+    this.leadDefinition = '',
   });
 
   factory BillingCatalog.fromJson(Map<String, dynamic> json) => BillingCatalog(
@@ -305,6 +342,8 @@ class BillingCatalog {
       'number_retention_days_after_lapse',
     ),
     legal: LegalLinks.fromJson(json.obj('legal')),
+    unit: _opt(json['unit']) ?? 'lead',
+    leadDefinition: json.str('lead_definition').trim(),
   );
 }
 
@@ -323,6 +362,10 @@ class SubscriptionStatusModel {
   final bool isTest;
   final String? manageUrl;
 
+  /// In the store's free-trial period (not charged yet).
+  final bool isTrial;
+  final DateTime? trialEndsAt;
+
   const SubscriptionStatusModel({
     this.status = BillingCodes.statusNone,
     this.isEntitled = false,
@@ -335,6 +378,8 @@ class SubscriptionStatusModel {
     this.gracePeriodEndsAt,
     this.isTest = false,
     this.manageUrl,
+    this.isTrial = false,
+    this.trialEndsAt,
   });
 
   static const none = SubscriptionStatusModel();
@@ -365,6 +410,8 @@ class SubscriptionStatusModel {
         gracePeriodEndsAt: DateFormatter.parse(json['grace_period_ends_at']),
         isTest: json.boolean('is_test'),
         manageUrl: _opt(json['manage_url']),
+        isTrial: json.boolean('is_trial'),
+        trialEndsAt: DateFormatter.parse(json['trial_ends_at']),
       );
 }
 
@@ -412,16 +459,24 @@ class WalletTrial {
   final int creditsGranted;
   final bool demoAvailable;
 
+  /// The free trial is running now.
+  final bool active;
+  final DateTime? endsAt;
+
   const WalletTrial({
     this.granted = false,
     this.creditsGranted = 0,
     this.demoAvailable = false,
+    this.active = false,
+    this.endsAt,
   });
 
   factory WalletTrial.fromJson(Map<String, dynamic> json) => WalletTrial(
     granted: json.boolean('granted'),
     creditsGranted: json.integer('credits_granted'),
     demoAvailable: json.boolean('demo_available'),
+    active: json.boolean('active'),
+    endsAt: DateFormatter.parse(json['ends_at']),
   );
 }
 
@@ -455,6 +510,10 @@ class WalletModel {
   final SetupFeeStatus setupFee;
   final SubscriptionStatusModel? subscription;
 
+  /// People counted as leads in the current billing month; null when the
+  /// backend doesn't send it.
+  final int? leadsCountedThisPeriod;
+
   const WalletModel({
     required this.balance,
     this.breakdown = const WalletBreakdown(),
@@ -469,6 +528,7 @@ class WalletModel {
     this.trial = const WalletTrial(),
     this.setupFee = const SetupFeeStatus(),
     this.subscription,
+    this.leadsCountedThisPeriod,
   });
 
   factory WalletModel.fromJson(Map<String, dynamic> json) => WalletModel(
@@ -489,6 +549,7 @@ class WalletModel {
     subscription: json['subscription'] is Map
         ? SubscriptionStatusModel.fromJson(json.obj('subscription'))
         : null,
+    leadsCountedThisPeriod: _optInt(json['leads_counted_this_period']),
   );
 }
 
@@ -692,7 +753,8 @@ class VerifyPurchaseRequest {
   Map<String, dynamic> toItemJson() => {
     'product_id': productId,
     'verification_data': verificationData,
-    if (transactionId != null && transactionId!.isNotEmpty) 'transaction_id': transactionId,
+    if (transactionId != null && transactionId!.isNotEmpty)
+      'transaction_id': transactionId,
   };
 
   Map<String, dynamic> toJson() => {

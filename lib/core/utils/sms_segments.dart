@@ -1,6 +1,6 @@
 /// Dart port of the backend SMS segment algorithm (iap plan backend §7.2).
 /// Both sides share the same 13 test vectors. The server stays authoritative;
-/// this is only for the "≈ n credits" hint under the composer.
+/// it is kept for segment counts only (messages are no longer charged).
 class SmsSegments {
   final String encoding;
   final int units;
@@ -9,7 +9,8 @@ class SmsSegments {
   const SmsSegments(this.encoding, this.units, this.segments);
 
   static final Set<int> _gsm7Basic = {
-    ...'@£\$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?'.runes,
+    ...'@£\$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !"#¤%&\'()*+,-./0123456789:;<=>?'
+        .runes,
     ...'¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà'.runes,
   };
 
@@ -25,8 +26,15 @@ class SmsSegments {
     }
     final runes = text.runes;
     if (runes.every((c) => _gsm7Basic.contains(c) || _gsm7Ext.contains(c))) {
-      final units = runes.fold<int>(0, (sum, c) => sum + (_gsm7Ext.contains(c) ? 2 : 1));
-      return SmsSegments('GSM-7', units, units <= 160 ? 1 : _ceilDiv(units, 153));
+      final units = runes.fold<int>(
+        0,
+        (sum, c) => sum + (_gsm7Ext.contains(c) ? 2 : 1),
+      );
+      return SmsSegments(
+        'GSM-7',
+        units,
+        units <= 160 ? 1 : _ceilDiv(units, 153),
+      );
     }
     // Dart String.length is already UTF-16 code units (emoji = 2).
     final units = text.length;

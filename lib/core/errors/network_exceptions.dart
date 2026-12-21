@@ -12,7 +12,13 @@ import 'app_exceptions.dart';
 class NetworkExceptions {
   NetworkExceptions._();
 
-  static const _metaKeys = {'success', 'code', 'messages', 'request_id', 'data'};
+  static const _metaKeys = {
+    'success',
+    'code',
+    'messages',
+    'request_id',
+    'data',
+  };
 
   static ApiException fromResponse(int statusCode, String rawBody) {
     dynamic body;
@@ -46,7 +52,11 @@ class NetworkExceptions {
         _collect(detail, fieldErrors);
       }
 
-      _collect(body, fieldErrors, skip: {..._metaKeys, 'detail', 'message', 'hint'});
+      _collect(
+        body,
+        fieldErrors,
+        skip: {..._metaKeys, 'detail', 'message', 'hint'},
+      );
 
       // Readiness errors carry per-field explanations.
       final messages = body['messages'];
@@ -119,11 +129,15 @@ class NetworkExceptions {
   }
 
   static String _fallback(int statusCode) {
-    if (statusCode == 401) return 'Your session has expired. Please log in again.';
-    if (statusCode == 402) return "You're out of credits.";
+    if (statusCode == 401) {
+      return 'Your session has expired. Please log in again.';
+    }
+    if (statusCode == 402) return "You're out of leads.";
     if (statusCode == 403) return 'You do not have access to this feature.';
     if (statusCode == 404) return 'The requested item was not found.';
-    if (statusCode >= 500) return 'Something went wrong on our side. Please try again.';
+    if (statusCode >= 500) {
+      return 'Something went wrong on our side. Please try again.';
+    }
     return 'Request failed. Please try again.';
   }
 }

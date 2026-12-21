@@ -85,7 +85,7 @@ void main() {
 
     test('402 without a body falls back', () {
       final e = NetworkExceptions.fromResponse(402, '');
-      expect(e.message, "You're out of credits.");
+      expect(e.message, "You're out of leads.");
     });
 
     test('403 subscription_required keeps the backend message', () {

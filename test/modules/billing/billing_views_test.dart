@@ -23,6 +23,7 @@ import '../../mocks/mock_messages_repository.dart';
 
 WalletModel get _unsubscribed => WalletModel.fromJson(billingFixtureData('wallet_empty_trial'));
 WalletModel get _subscribed => WalletModel.fromJson(billingFixtureData('wallet'));
+WalletModel get _freeTrial => WalletModel.fromJson(billingFixtureData('wallet_free_trial'));
 
 /// Boots the real app (router + GetMaterialApp) with fakes and opens [route].
 Future<({MockBillingRepository billing, FakeStoreGateway store})> openBilling(
@@ -40,9 +41,9 @@ Future<({MockBillingRepository billing, FakeStoreGateway store})> openBilling(
   final billing = MockBillingRepository(wallet: wallet ?? _unsubscribed, catalog: catalog);
   final store = FakeStoreGateway(platform: platform);
   store.addProduct('chesera_pro_monthly', price: r'$99.00', rawPrice: 99);
-  store.addProduct('credits_250', price: r'$15.00', rawPrice: 15);
-  store.addProduct('credits_1000', price: r'$45.00', rawPrice: 45);
-  store.addProduct('credits_5000', price: r'$175.00', rawPrice: 175);
+  store.addProduct('leads_100', price: r'$29.00', rawPrice: 29);
+  store.addProduct('leads_500', price: r'$99.00', rawPrice: 99);
+  store.addProduct('leads_1000', price: r'$179.00', rawPrice: 179);
   store.addProduct('pro_setup_fee', price: r'$99.00', rawPrice: 99);
   registerFakeBilling(Get.find<SessionService>(), billing: billing, store: store);
   await Get.find<CreditsService>().refreshAll();
@@ -81,22 +82,32 @@ void main() {
   tearDown(Get.reset);
 
   group('Paywall', () {
-    testWidgets('iOS: price, credits, rollover, disclosure, links, restore', (tester) async {
+    testWidgets('iOS: price, leads, trial, disclosure, links, restore', (tester) async {
       await openBilling(tester, AppRoutes.paywall);
 
       expect(find.text('Chesera Pro'), findsWidgets);
       expect(find.textContaining(r'$99.00'), findsWidgets);
       expect(find.textContaining('/ month'), findsOneWidget);
-      expect(find.text('1,000 credits every month'), findsOneWidget);
-      expect(find.text('1 dedicated business number'), findsOneWidget);
-      expect(find.text('Unused monthly credits roll over for 1 month, then expire.'), findsOneWidget);
-      expect(find.text('Top-up credits never expire.'), findsOneWidget);
+      expect(find.text('500 leads every month'), findsOneWidget);
+      expect(find.text('1 phone number'), findsOneWidget);
+      expect(find.text('All features'), findsOneWidget);
+      expect(find.text('What counts as a lead'), findsOneWidget);
+      expect(find.textContaining('A lead is one person who messages you.'), findsOneWidget);
+      expect(
+        find.text('7 days free with 50 leads. Your phone number is set up after your first payment.'),
+        findsOneWidget,
+      );
+      expect(find.text('Your 500 monthly leads reset every month.'), findsOneWidget);
+      expect(find.text('Extra leads never expire and are used after your monthly 500.'), findsOneWidget);
+      expect(find.text('What uses credits'), findsNothing);
+      expect(find.textContaining('New subscribers get a 7-day free trial'), findsOneWidget);
       expect(find.textContaining('renews automatically every month'), findsOneWidget);
       expect(find.textContaining('Apple Account'), findsOneWidget);
-      expect(find.text(r'Subscribe for $99.00/month'), findsOneWidget);
+      expect(find.text('Start 7-day free trial'), findsOneWidget);
+      expect(find.text(r'Then $99.00/month. Cancel anytime.'), findsOneWidget);
       expect(find.text('Free setup'), findsOneWidget);
       expect(find.textContaining('one-time setup'), findsNothing);
-      expect(find.textContaining('free trial', findRichText: true), findsNothing);
+      expect(find.textContaining('credit', findRichText: true), findsNothing);
       expect(_textButton(tester, 'Terms of Use').onPressed, isNotNull);
       expect(_textButton(tester, 'Privacy Policy').onPressed, isNotNull);
       expect(find.text('Restore Purchases'), findsOneWidget);
@@ -120,41 +131,67 @@ void main() {
       expect(find.text('Free setup'), findsNothing);
     });
 
+    testWidgets('trial off: Subscribe with price, no trial copy', (tester) async {
+      final json = billingFixtureData('catalog')..['trial'] = {'enabled': false, 'credits': 0};
+      await openBilling(tester, AppRoutes.paywall, catalog: BillingCatalog.fromJson(json));
+      expect(find.text(r'Subscribe for $99.00/month'), findsOneWidget);
+      expect(find.textContaining('free trial'), findsNothing);
+      expect(find.textContaining('Payment is charged to your Apple Account when you confirm'), findsOneWidget);
+    });
+
     testWidgets('Subscribe starts the store purchase with the account token', (tester) async {
       final env = await openBilling(tester, AppRoutes.paywall);
-      await tester.ensureVisible(find.text(r'Subscribe for $99.00/month'));
-      await tester.tap(find.text(r'Subscribe for $99.00/month'));
+      await tester.ensureVisible(find.text('Start 7-day free trial'));
+      await tester.tap(find.text('Start 7-day free trial'));
       await tester.pump();
       expect(env.store.nonConsumableBuys.single.applicationUserName, isNotEmpty);
       Get.find<IapService>().state.value = const PurchaseIdle();
       await tester.pumpAndSettle();
     });
 
-    testWidgets('subscribed: manage + buy credits, no Subscribe', (tester) async {
+    testWidgets('subscribed: manage + buy leads, no Subscribe', (tester) async {
       await openBilling(tester, AppRoutes.paywall, wallet: _subscribed);
       expect(find.text('Manage subscription'), findsOneWidget);
-      expect(find.text('Buy credits'), findsOneWidget);
+      expect(find.text('Buy more leads'), findsOneWidget);
+      expect(find.text('Leads'), findsOneWidget);
+      expect(find.text('leads left'), findsOneWidget);
       expect(find.textContaining('Subscribe for'), findsNothing);
+      expect(find.textContaining('Start 7-day'), findsNothing);
+    });
+
+    testWidgets('in free trial: trial status and number-after-trial note', (tester) async {
+      await openBilling(tester, AppRoutes.paywall, wallet: _freeTrial, platform: 'google');
+      expect(find.textContaining('Free trial — ends'), findsOneWidget);
+      expect(
+        find.text(
+          'Your phone number is set up after your free trial ends and your first payment goes through.',
+        ),
+        findsOneWidget,
+      );
     });
   });
 
-  group('Buy credits', () {
+  group('Buy leads', () {
     testWidgets('not subscribed: packs hidden, upgrade shown', (tester) async {
       await openBilling(tester, AppRoutes.buyCredits);
-      expect(find.text('Top-ups are available with Chesera Pro'), findsOneWidget);
+      expect(find.text('Buy Leads'), findsOneWidget);
+      expect(find.text('Extra leads are available with Chesera Pro'), findsOneWidget);
       expect(find.text('Upgrade'), findsOneWidget);
-      expect(find.text('250 credits'), findsNothing);
+      expect(find.text('100 leads'), findsNothing);
     });
 
     testWidgets('subscribed: packs with store prices; buy uses the store', (tester) async {
       final env = await openBilling(tester, AppRoutes.buyCredits, wallet: _subscribed);
-      expect(find.text('250 credits'), findsOneWidget);
+      expect(find.text('100 leads'), findsOneWidget);
+      expect(find.text('500 leads'), findsOneWidget);
+      expect(find.text('1,000 leads'), findsOneWidget);
+      expect(find.text(r'$0.29 per lead'), findsOneWidget);
       expect(find.text('Popular'), findsOneWidget);
-      expect(find.text(r'$45.00'), findsOneWidget);
-      expect(find.text('Top-up credits never expire and are used after your monthly credits.'), findsOneWidget);
+      expect(find.text(r'$179.00'), findsOneWidget);
+      expect(find.text('Extra leads never expire and are used after your monthly 500.'), findsOneWidget);
       expect(find.text('Restore Purchases'), findsOneWidget);
 
-      await tester.tap(find.text(r'$15.00'));
+      await tester.tap(find.text(r'$29.00'));
       await tester.pump();
       expect(env.store.consumableBuys.single.autoConsume, isTrue); // iOS
       Get.find<IapService>().state.value = const PurchaseIdle();
@@ -162,7 +199,7 @@ void main() {
     });
   });
 
-  testWidgets('402 from ChatController opens the out-of-credits sheet', (tester) async {
+  testWidgets('402 from ChatController opens the out-of-leads sheet', (tester) async {
     await openBilling(tester, AppRoutes.home, wallet: _subscribed);
     AppRouter.router.push('/chat/1');
     await tester.pumpAndSettle();
@@ -170,21 +207,34 @@ void main() {
     repo.sendError = const ApiException(
       statusCode: 402,
       code: 'insufficient_credits',
-      message: "You're out of credits.",
+      message: "You're out of leads.",
     );
     final chat = Get.find<ChatController>();
     chat.messageInputController.text = 'Hello';
     await chat.sendMessage();
     await tester.pumpAndSettle();
 
-    expect(find.text("You're out of credits"), findsOneWidget);
-    expect(find.text('Buy credits'), findsOneWidget);
+    expect(find.text("You're out of leads"), findsOneWidget);
+    expect(find.textContaining("the AI won't reply to them"), findsOneWidget);
+    expect(find.text('Buy leads'), findsOneWidget);
     expect(find.text('Not now'), findsOneWidget);
     expect(repo.idempotencyKeys.single, hasLength(32));
 
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
     Get.delete<ChatController>(force: true); // stop polling
+  });
+
+  testWidgets('My Plan in free trial: leads card, trial status, people counted', (tester) async {
+    await openBilling(tester, AppRoutes.myPlan, wallet: _freeTrial, platform: 'google');
+    expect(find.textContaining('Free trial — ends'), findsOneWidget);
+    expect(find.text('leads left'), findsOneWidget);
+    expect(find.text('Trial 38'), findsOneWidget);
+    expect(find.text('12 people counted this billing month'), findsOneWidget);
+    expect(find.text('Leads used'), findsOneWidget);
+    expect(find.text('Buy more leads'), findsWidgets);
+    expect(find.textContaining('credit', findRichText: true), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Settings: Delete Account tile navigates', (tester) async {

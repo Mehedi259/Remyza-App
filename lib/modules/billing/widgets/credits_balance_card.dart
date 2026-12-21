@@ -8,7 +8,8 @@ import '../../../core/services/credits_service.dart';
 import '../../../core/utils/date_formatter.dart';
 import 'billing_ui.dart';
 
-/// Balance + breakdown + next expiry, with links to history and top-ups.
+/// Leads left + breakdown + people counted, with links to history and
+/// extra leads.
 class CreditsBalanceCard extends StatelessWidget {
   const CreditsBalanceCard({
     super.key,
@@ -26,13 +27,14 @@ class CreditsBalanceCard extends StatelessWidget {
       final wallet = credits.wallet.value;
       if (wallet == null) return const SizedBox.shrink();
       final b = wallet.breakdown;
+      // Monthly leads (incl. any legacy rollover), trial leads, and extra
+      // leads (purchased + bonus).
       final parts = <(String, int)>[
-        ('Monthly', b.currentMonth),
-        ('Rolled over', b.rollover),
-        ('Starter', b.trial),
-        ('Bonus', b.bonus),
-        ('Top-ups', b.purchased),
+        ('This month', b.currentMonth + b.rollover),
+        ('Trial', b.trial),
+        ('Extra', b.purchased + b.bonus),
       ].where((e) => e.$2 > 0).toList();
+      final counted = wallet.leadsCountedThisPeriod;
       final expiry = wallet.nextExpiry;
       final balanceColor = wallet.balance == 0
           ? BillingColors.red
@@ -48,7 +50,7 @@ class CreditsBalanceCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Credits',
+                    'Leads',
                     style: billingText(
                       14,
                       weight: FontWeight.w700,
@@ -79,7 +81,7 @@ class CreditsBalanceCard extends StatelessWidget {
               ),
             ),
             Text(
-              'credits available',
+              'leads left',
               style: billingText(12, color: BillingColors.muted),
             ),
             if (!compact && parts.isNotEmpty) ...[
@@ -111,14 +113,23 @@ class CreditsBalanceCard extends StatelessWidget {
                 expiry.expiresAt != null) ...[
               SizedBox(height: 10.h),
               Text(
-                '${formatCredits(expiry.credits)} credits expire on ${DateFormatter.shortDate(expiry.expiresAt)}',
+                '${formatCredits(expiry.credits)} leads expire on ${DateFormatter.shortDate(expiry.expiresAt)}',
+                style: billingText(12, color: BillingColors.subtle),
+              ),
+            ],
+            if (counted != null) ...[
+              SizedBox(height: 10.h),
+              Text(
+                counted == 1
+                    ? '1 person counted this billing month'
+                    : '${formatCredits(counted)} people counted this billing month',
                 style: billingText(12, color: BillingColors.subtle),
               ),
             ],
             if (wallet.lowBalance && wallet.balance > 0) ...[
               SizedBox(height: 6.h),
               Text(
-                'Running low — top up so sending never pauses.',
+                'Running low — add leads so the AI keeps replying to new people.',
                 style: billingText(
                   12,
                   color: BillingColors.amber,
@@ -129,7 +140,7 @@ class CreditsBalanceCard extends StatelessWidget {
             if (showBuyButton && credits.canBuyPacks) ...[
               SizedBox(height: 12.h),
               BillingPrimaryButton(
-                label: 'Buy credits',
+                label: 'Buy more leads',
                 outlined: true,
                 onPressed: () => context.push(AppRoutes.buyCredits),
               ),

@@ -95,7 +95,9 @@ class SettingsController extends GetxController {
     final sub = credits.subscription.value;
     if (sub == null) return false;
     planLabel.value = sub.isEntitled
-        ? (credits.catalog.value?.plan.name ?? 'Pro')
+        ? (credits.inFreeTrial
+              ? 'Free trial'
+              : (credits.catalog.value?.plan.name ?? 'Pro'))
         : (credits.isTrial ? 'Starter' : 'Free');
     return true;
   }

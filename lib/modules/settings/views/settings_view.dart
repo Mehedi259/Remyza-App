@@ -132,7 +132,9 @@ class SettingsView extends GetView<SettingsController> {
                     if (wallet != null) ...[
                       SizedBox(width: 6.w),
                       _badge(
-                        '${formatCredits(wallet.balance)} credits',
+                        wallet.balance == 1
+                            ? '1 lead'
+                            : '${formatCredits(wallet.balance)} leads',
                         wallet.lowBalance
                             ? const Color(0xFFB45309)
                             : const Color(0xFF22C55E),
@@ -145,7 +147,7 @@ class SettingsView extends GetView<SettingsController> {
             _tile(
               context,
               Icons.bolt_rounded,
-              'Buy Credits',
+              'Buy Leads',
               AppRoutes.buyCredits,
               color: const Color(0xFF22C55E),
             ),

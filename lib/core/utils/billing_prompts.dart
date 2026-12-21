@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../modules/billing/widgets/billing_copy.dart';
 import '../../modules/billing/widgets/out_of_credits_sheet.dart';
 import '../constants/app_routes.dart';
 import '../errors/app_exceptions.dart';
@@ -30,14 +31,22 @@ class BillingPrompts {
     }
     // The send endpoints' HasActivePaidSubscription 403 carries no `code`,
     // so a bare 403 for a user without a plan means the same thing.
-    final noPlan = credits != null && credits.subscription.value != null && !credits.isEntitled;
-    if (e.isSubscriptionRequired || (e.isForbidden && e.code == null && noPlan)) {
+    final noPlan =
+        credits != null &&
+        credits.subscription.value != null &&
+        !credits.isEntitled;
+    if (e.isSubscriptionRequired ||
+        (e.isForbidden && e.code == null && noPlan)) {
       subscriptionRequired();
       credits?.refreshWallet();
       return true;
     }
     if (e.code == 'number_not_ready') {
       SnackbarHelper.showError(e.message);
+      return true;
+    }
+    if (e.code == 'number_requires_paid_subscription') {
+      SnackbarHelper.showError(BillingCopy.numberAfterTrial);
       return true;
     }
     return false;
@@ -51,11 +60,9 @@ class BillingPrompts {
     return _show(
       OutOfCreditsSheet(
         icon: Icons.bolt_rounded,
-        title: "You're out of credits",
-        message:
-            'Sending is paused — incoming messages still arrive and your follow-ups will '
-            'resume after you top up.',
-        primaryLabel: canBuy ? 'Buy credits' : 'See plan',
+        title: "You're out of leads",
+        message: BillingCopy.outOfLeadsMessage,
+        primaryLabel: canBuy ? 'Buy leads' : 'See plan',
         onPrimary: () => AppRouter.router.push(
           canBuy ? AppRoutes.buyCredits : AppRoutes.paywall,
         ),
@@ -70,12 +77,14 @@ class BillingPrompts {
     final showDemo =
         (credits?.isTrial ?? false) &&
         (credits?.wallet.value?.trial.demoAvailable ?? false);
+    final plan = credits?.catalog.value?.plan;
+    final monthly = BillingCopy.leads(plan?.monthlyCredits ?? 500);
     return _show(
       OutOfCreditsSheet(
         icon: Icons.workspace_premium_rounded,
         title: 'Messaging needs Chesera Pro',
         message:
-            'Get your own business number and 1,000 credits every month. Incoming messages '
+            'Get $monthly every month and your own phone number. Incoming messages '
             'and your dashboard keep working.',
         primaryLabel: 'See plan',
         onPrimary: () => AppRouter.router.push(AppRoutes.paywall),

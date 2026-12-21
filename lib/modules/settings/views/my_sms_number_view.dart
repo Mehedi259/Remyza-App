@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/utils/snackbar_helper.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/services/credits_service.dart';
+import '../../../core/utils/date_formatter.dart';
+import '../../billing/widgets/billing_copy.dart';
 import '../../billing/widgets/billing_ui.dart';
 import '../../billing/widgets/setup_fee_step.dart';
 import '../controllers/sms_number_controller.dart';
@@ -536,7 +538,7 @@ class _NumberBillingSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Get your dedicated number with Chesera Pro',
+                  'Get your phone number with Chesera Pro',
                   style: billingText(
                     15,
                     weight: FontWeight.w800,
@@ -545,7 +547,7 @@ class _NumberBillingSection extends StatelessWidget {
                 ),
                 SizedBox(height: 6.h),
                 Text(
-                  'Your own business number plus monthly credits for texting your leads.',
+                  'Your own phone number plus leads every month.',
                   style: billingText(12, height: 1.5),
                 ),
                 SizedBox(height: 12.h),
@@ -565,6 +567,25 @@ class _NumberBillingSection extends StatelessWidget {
         );
       }
       if (assigned) return const SizedBox.shrink();
+      // Free trial: no number until the first payment; nothing to activate.
+      if (credits.inFreeTrial) {
+        final end = credits.freeTrialEndsAt;
+        return Container(
+          width: double.infinity,
+          margin: EdgeInsets.only(bottom: 16.h),
+          padding: EdgeInsets.all(12.w),
+          decoration: BoxDecoration(
+            color: BillingColors.blueSoft,
+            borderRadius: BorderRadius.circular(12.r),
+          ),
+          child: Text(
+            end == null
+                ? BillingCopy.numberAfterTrial
+                : '${BillingCopy.numberAfterTrial} Your free trial ends ${DateFormatter.shortDate(end)}.',
+            style: billingText(12, color: BillingColors.blue, height: 1.4),
+          ),
+        );
+      }
       final eta = credits.catalog.value?.numberSetupEtaText ?? '';
       return Container(
         width: double.infinity,

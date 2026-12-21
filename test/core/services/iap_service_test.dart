@@ -81,7 +81,7 @@ void main() {
     expect(h.gateway.completed, [p]);
     expect(h.credits.wallet.value?.balance, 992);
     expect(h.iap.state.value, isA<PurchaseSucceeded>());
-    expect(h.messages.last, 'Done! 250 credits added.');
+    expect(h.messages.last, 'Done! 250 leads added.');
   });
 
   test('2. Android granted with store_finalized → completePurchase NOT called', () async {

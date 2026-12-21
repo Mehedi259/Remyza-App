@@ -98,6 +98,33 @@ class PurchaseManagedElsewhere extends PurchaseFlowState {
 
 typedef BillingNotifier = void Function(String message, {bool isError});
 
+/// One Google Play subscription entry: its base plan and offer (null offer =
+/// the plain base plan).
+typedef SubscriptionOfferRef = ({String basePlanId, String? offerId});
+
+/// Index of the Google Play entry to buy, or null when none fits:
+/// 1. the free-trial offer [trialOfferId] on [basePlanId] (when non-empty and
+///    returned — Play only returns offers the user is still eligible for);
+/// 2. otherwise the base plan [basePlanId] without an offer.
+/// A null [basePlanId] matches any base plan.
+int? pickSubscriptionOffer(
+  List<SubscriptionOfferRef> entries, {
+  String? basePlanId,
+  String? trialOfferId,
+}) {
+  bool onPlan(SubscriptionOfferRef e) =>
+      basePlanId == null || e.basePlanId == basePlanId;
+  if (trialOfferId != null && trialOfferId.isNotEmpty) {
+    for (var i = 0; i < entries.length; i++) {
+      if (onPlan(entries[i]) && entries[i].offerId == trialOfferId) return i;
+    }
+  }
+  for (var i = 0; i < entries.length; i++) {
+    if (onPlan(entries[i]) && entries[i].offerId == null) return i;
+  }
+  return null;
+}
+
 class _Pending {
   final PurchaseDetails purchase;
   final String source;
@@ -290,6 +317,7 @@ class IapService extends GetxService {
       final sub = selectSubscriptionDetails(
         subs,
         plan.product.googleBasePlanId,
+        trialOfferId: plan.product.googleTrialOfferId,
       );
       if (sub != null) found[planId] = sub;
       products.assignAll(found);
@@ -306,26 +334,37 @@ class IapService extends GetxService {
     }
   }
 
-  /// Android returns one entry per base plan / offer: pick the base plan
-  /// [basePlanId] without an offer. Other platforms: the first entry.
+  /// Android returns one entry per base plan / offer. Prefer the free-trial
+  /// offer [trialOfferId] on [basePlanId] (Play only returns offers the user
+  /// is eligible for), else the base plan without an offer. Other platforms:
+  /// the first entry (Apple applies the introductory offer itself).
   @visibleForTesting
   static ProductDetails? selectSubscriptionDetails(
     List<ProductDetails> candidates,
-    String? basePlanId,
-  ) {
+    String? basePlanId, {
+    String? trialOfferId,
+  }) {
     if (candidates.isEmpty) return null;
+    final google = <GooglePlayProductDetails>[];
+    final offers = <SubscriptionOfferRef>[];
     for (final pd in candidates) {
       if (pd is GooglePlayProductDetails) {
         final index = pd.subscriptionIndex;
-        final offers = pd.productDetails.subscriptionOfferDetails;
-        if (index == null || offers == null || index >= offers.length) continue;
-        final offer = offers[index];
-        if (offer.offerId == null &&
-            (basePlanId == null || offer.basePlanId == basePlanId)) {
-          return pd;
+        final details = pd.productDetails.subscriptionOfferDetails;
+        if (index == null || details == null || index >= details.length) {
+          continue;
         }
+        final offer = details[index];
+        google.add(pd);
+        offers.add((basePlanId: offer.basePlanId, offerId: offer.offerId));
       }
     }
+    final picked = pickSubscriptionOffer(
+      offers,
+      basePlanId: basePlanId,
+      trialOfferId: trialOfferId,
+    );
+    if (picked != null) return google[picked];
     final nonGoogle = candidates.where((pd) => pd is! GooglePlayProductDetails);
     return nonGoogle.isNotEmpty ? nonGoogle.first : null;
   }
@@ -743,7 +782,9 @@ class IapService extends GetxService {
         if (r.kind == 'setup_fee') {
           return "Setup complete. We're activating your number.";
         }
-        return 'Done! ${r.creditsGranted} credits added.';
+        return r.creditsGranted == 1
+            ? 'Done! 1 lead added.'
+            : 'Done! ${r.creditsGranted} leads added.';
       case BillingCodes.alreadyGranted:
         return 'This purchase is already on your account.';
       case BillingCodes.grantedToOtherAccount:

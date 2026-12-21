@@ -36,6 +36,7 @@ class FakeStoreGateway implements IStoreGateway {
       price: price,
       rawPrice: rawPrice,
       currencyCode: 'USD',
+      currencySymbol: r'$',
     );
   }
 

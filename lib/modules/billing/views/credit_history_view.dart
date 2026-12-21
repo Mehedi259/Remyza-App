@@ -36,7 +36,7 @@ class _CreditHistoryViewState extends State<CreditHistoryView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: billingAppBar(context, 'Credit History'),
+      appBar: billingAppBar(context, 'Lead History'),
       body: Column(
         children: [
           SizedBox(
@@ -89,7 +89,7 @@ class _CreditHistoryViewState extends State<CreditHistoryView> {
                               child: Center(
                                 child: Text(
                                   controller.error.value ??
-                                      'No credit activity yet.',
+                                      'No lead activity yet.',
                                   style: billingText(
                                     13,
                                     color: BillingColors.muted,

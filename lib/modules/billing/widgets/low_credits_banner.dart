@@ -8,7 +8,7 @@ import '../../../core/services/credits_service.dart';
 import '../../../data/models/billing_models.dart';
 import 'billing_ui.dart';
 
-/// Home banner: amber when low, red at 0, plus paused follow-ups.
+/// Home banner: amber when leads run low, red at 0, plus paused follow-ups.
 class LowCreditsBanner extends StatelessWidget {
   const LowCreditsBanner({super.key});
 
@@ -37,10 +37,12 @@ class LowCreditsBanner extends StatelessWidget {
         title = 'Messaging needs Chesera Pro.';
       } else if (empty) {
         title =
-            "You're out of credits. Sending is paused — incoming messages still arrive.";
+            "You're out of leads. Messages from new people still arrive, but the AI "
+            "won't reply to them until you add more leads.";
       } else if (wallet.lowBalance) {
-        title =
-            '${formatCredits(wallet.balance)} credits left — below $pct% of your monthly credits.';
+        title = wallet.balance == 1
+            ? '1 lead left — below $pct% of your monthly leads.'
+            : '${formatCredits(wallet.balance)} leads left — below $pct% of your monthly leads.';
       } else {
         title = '';
       }
@@ -78,7 +80,7 @@ class LowCreditsBanner extends StatelessWidget {
                     ),
                   if (paused > 0)
                     Text(
-                      "$paused follow-up${paused == 1 ? '' : 's'} paused — they'll resume when you add credits.",
+                      "$paused follow-up${paused == 1 ? '' : 's'} paused — they'll resume when you add leads.",
                       style: billingText(12, color: fg, height: 1.4),
                     ),
                 ],
@@ -90,7 +92,7 @@ class LowCreditsBanner extends StatelessWidget {
                   buy ? AppRoutes.buyCredits : AppRoutes.paywall,
                 ),
                 child: Text(
-                  buy ? 'Top up' : 'See plan',
+                  buy ? 'Add leads' : 'See plan',
                   style: billingText(12, weight: FontWeight.w700, color: fg),
                 ),
               ),

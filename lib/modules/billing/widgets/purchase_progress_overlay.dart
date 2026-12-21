@@ -31,7 +31,7 @@ class PurchaseProgressOverlay extends StatelessWidget {
                 _Banner(
                   icon: Icons.hourglass_top_rounded,
                   text:
-                      "Waiting for payment approval — we'll add your credits automatically.",
+                      "Waiting for payment approval — we'll add your leads automatically.",
                   onDismiss: iap.resetState,
                 ),
               if (state is PurchaseVerifyingDelayed)

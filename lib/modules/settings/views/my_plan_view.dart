@@ -7,6 +7,7 @@ import '../../../../core/constants/app_routes.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../data/models/billing_models.dart';
 import '../../../../data/models/settings_models.dart';
+import '../../billing/widgets/billing_copy.dart';
 import '../../billing/widgets/billing_ui.dart';
 import '../../billing/widgets/credits_balance_card.dart';
 import '../../billing/widgets/demo_card.dart';
@@ -84,7 +85,11 @@ class MyPlanView extends StatelessWidget {
                 ),
                 SizedBox(height: 16.h),
                 _buildFeaturesCard(
-                  controller.credits.catalog.value?.plan.features ?? const [],
+                  controller.credits.catalog.value == null
+                      ? const []
+                      : BillingCopy.planFeatures(
+                          controller.credits.catalog.value!.plan,
+                        ),
                 ),
                 SizedBox(height: 32.h),
               ],
@@ -116,13 +121,21 @@ class MyPlanView extends StatelessWidget {
     final end = DateFormatter.shortDate(
       sub?.currentPeriodEnd ?? plan.expiresAt,
     );
+    final inTrial = active && credits.inFreeTrial;
     final String renewal;
     if (!active) {
       renewal =
-          'Subscribe to Chesera Pro to get your own number and monthly credits.';
+          'Subscribe to Chesera Pro to get your own phone number and leads every month.';
     } else if (sub?.hasPaymentProblem ?? false) {
       renewal =
           "Payment problem — update it in ${sub!.storeName} to keep your plan.";
+    } else if (inTrial) {
+      final trialEnd = DateFormatter.shortDate(
+        credits.freeTrialEndsAt ?? sub?.currentPeriodEnd,
+      );
+      renewal = (sub?.isCanceling ?? false)
+          ? 'Free trial — ends $trialEnd (auto-renew is off)'
+          : 'Free trial — ends $trialEnd';
     } else if (sub?.isCanceling ?? false) {
       renewal = 'Cancels on $end';
     } else if ((sub?.currentPeriodEnd ?? plan.expiresAt) == null) {
@@ -188,6 +201,18 @@ class MyPlanView extends StatelessWidget {
                   fontWeight: FontWeight.w400,
                 ),
               ),
+              if (inTrial) ...[
+                SizedBox(height: 6.h),
+                Text(
+                  BillingCopy.numberAfterTrial,
+                  style: TextStyle(
+                    color: const Color(0xFF2563EB),
+                    fontSize: 12.sp,
+                    fontFamily: 'Inter',
+                    height: 1.4,
+                  ),
+                ),
+              ],
               SizedBox(height: 14.h),
               if (!active)
                 BillingPrimaryButton(
@@ -196,7 +221,7 @@ class MyPlanView extends StatelessWidget {
                 )
               else ...[
                 BillingPrimaryButton(
-                  label: 'Buy credits',
+                  label: 'Buy more leads',
                   onPressed: () => context.push(AppRoutes.buyCredits),
                 ),
                 SizedBox(height: 8.h),
@@ -223,7 +248,11 @@ class MyPlanView extends StatelessWidget {
                 ),
               ),
               child: Text(
-                active ? 'Active' : (credits.isTrial ? 'Starter' : 'Free'),
+                inTrial
+                    ? 'Free trial'
+                    : active
+                    ? 'Active'
+                    : (credits.isTrial ? 'Starter' : 'Free'),
                 style: TextStyle(
                   color: active
                       ? const Color(0xFF22C55E)
@@ -440,6 +469,19 @@ class MyPlanView extends StatelessWidget {
                 ),
               ),
             ),
+          if (action == ActivationAction.waitForTrialEnd)
+            Padding(
+              padding: EdgeInsets.only(top: 10.h),
+              child: Text(
+                'Number setup opens after your free trial ends and your first payment goes through.',
+                style: TextStyle(
+                  color: const Color(0xFF2563EB),
+                  fontSize: 12.sp,
+                  fontFamily: 'Inter',
+                  height: 1.4,
+                ),
+              ),
+            ),
           if (action == ActivationAction.editBusiness)
             button(
               'Complete Business Details',
@@ -509,7 +551,7 @@ class MyPlanView extends StatelessWidget {
           ),
           SizedBox(height: 16.h),
           _usageRow(
-            'Credits used',
+            'Leads used',
             n(totals?.creditsUsed),
             const Color(0xFF2563EB),
           ),
@@ -528,27 +570,8 @@ class MyPlanView extends StatelessWidget {
             '$leadsCaptured',
             const Color(0xFF22C55E),
           ),
-          if (usage != null && usage.byType.isNotEmpty) ...[
-            Divider(height: 24.h, color: const Color(0xFFE2E8F0)),
-            for (final row in usage.byType)
-              _usageRow(
-                row.label,
-                '${formatCredits(row.credits)} credits',
-                const Color(0xFF64748B),
-              ),
-          ],
-          if ((totals?.creditsWaived ?? 0) > 0)
-            Padding(
-              padding: EdgeInsets.only(top: 4.h),
-              child: Text(
-                '${totals!.creditsWaived} credits waived on incoming messages',
-                style: TextStyle(
-                  color: const Color(0xFF94A3B8),
-                  fontSize: 11.sp,
-                  fontFamily: 'Inter',
-                ),
-              ),
-            ),
+          // Messages aren't charged any more, so there is no per-type cost
+          // breakdown; a lead is counted once per person per month.
         ],
       ),
     );

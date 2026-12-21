@@ -15,7 +15,7 @@ class MockBillingRepository implements IBillingRepository {
   WalletModel wallet;
   Object? walletError;
 
-  /// Decides each verify answer; defaults to "granted 250 credits".
+  /// Decides each verify answer; defaults to "granted 250 leads".
   VerifyResult Function(VerifyPurchaseRequest request)? onVerify;
   Object? verifyThrows;
   SyncResult Function(List<VerifyPurchaseRequest> items)? onSync;

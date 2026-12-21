@@ -115,7 +115,7 @@ class _DeleteAccountViewState extends State<DeleteAccountView> {
                             'AI settings and history',
                             'Dedicated SMS number',
                             'Billing history and invoices',
-                            'Your unused credits, including purchased top-ups, will be permanently lost',
+                            'Your unused leads, including purchased extra leads, will be permanently lost',
                           ])
                             Padding(
                               padding: EdgeInsets.only(top: 12.h),

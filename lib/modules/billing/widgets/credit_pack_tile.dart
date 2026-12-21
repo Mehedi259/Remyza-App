@@ -5,7 +5,7 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import '../../../data/models/billing_models.dart';
 import 'billing_ui.dart';
 
-/// One top-up pack: credits, store price, badge and price per credit.
+/// One extra-leads pack: leads, store price, badge and price per lead.
 class CreditPackTile extends StatelessWidget {
   const CreditPackTile({
     super.key,
@@ -20,14 +20,14 @@ class CreditPackTile extends StatelessWidget {
   final VoidCallback onBuy;
   final bool enabled;
 
-  String? get perCredit {
-    final credits = pack.credits ?? 0;
-    if (credits <= 0 || product.rawPrice <= 0) return null;
-    final each = product.rawPrice / credits;
+  String? get perLead {
+    final leads = pack.credits ?? 0;
+    if (leads <= 0 || product.rawPrice <= 0) return null;
+    final each = product.rawPrice / leads;
     final symbol = product.currencySymbol.isNotEmpty
         ? product.currencySymbol
         : '${product.currencyCode} ';
-    return '$symbol${each.toStringAsFixed(each < 0.1 ? 3 : 2)} per credit';
+    return '$symbol${each.toStringAsFixed(each < 0.1 ? 3 : 2)} per lead';
   }
 
   @override
@@ -35,7 +35,7 @@ class CreditPackTile extends StatelessWidget {
     final badge = pack.badge;
     return Semantics(
       button: true,
-      label: '${pack.credits ?? 0} credits for ${product.price}',
+      label: '${formatCredits(pack.credits ?? 0)} leads for ${product.price}',
       child: InkWell(
         borderRadius: BorderRadius.circular(16.r),
         onTap: enabled ? onBuy : null,
@@ -56,7 +56,7 @@ class CreditPackTile extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Text(
-                            '${formatCredits(pack.credits ?? 0)} credits',
+                            '${formatCredits(pack.credits ?? 0)} leads',
                             style: billingText(
                               16,
                               weight: FontWeight.w800,
@@ -74,10 +74,10 @@ class CreditPackTile extends StatelessWidget {
                         ],
                       ],
                     ),
-                    if (perCredit != null) ...[
+                    if (perLead != null) ...[
                       SizedBox(height: 4.h),
                       Text(
-                        perCredit!,
+                        perLead!,
                         style: billingText(12, color: BillingColors.muted),
                       ),
                     ],

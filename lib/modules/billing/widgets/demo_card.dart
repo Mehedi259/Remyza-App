@@ -7,7 +7,7 @@ import '../../../core/constants/app_routes.dart';
 import '../controllers/demo_controller.dart';
 import 'billing_ui.dart';
 
-/// Shown to trial users (free starter credits, no plan yet).
+/// Shown to starter users (free starter leads, no plan yet).
 class DemoCard extends StatelessWidget {
   const DemoCard({super.key});
 
@@ -26,7 +26,9 @@ class DemoCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'You have ${formatCredits(demo.balance)} free starter credits.',
+                demo.balance == 1
+                    ? 'You have 1 free starter lead.'
+                    : 'You have ${formatCredits(demo.balance)} free starter leads.',
                 style: billingText(
                   15,
                   weight: FontWeight.w800,

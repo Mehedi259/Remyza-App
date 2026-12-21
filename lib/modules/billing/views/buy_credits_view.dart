@@ -5,13 +5,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_routes.dart';
 import '../controllers/buy_credits_controller.dart';
+import '../widgets/billing_copy.dart';
 import '../widgets/billing_ui.dart';
 import '../widgets/credit_pack_tile.dart';
 import '../widgets/credits_balance_card.dart';
 import '../widgets/purchase_progress_overlay.dart';
 import '../widgets/restore_purchases_button.dart';
 
-/// Top-up packs (app plan §7.3). Subscribers only (D2).
+/// Extra-lead packs (app plan §7.3). Subscribers only (D2).
 class BuyCreditsView extends StatefulWidget {
   const BuyCreditsView({super.key});
 
@@ -32,7 +33,7 @@ class _BuyCreditsViewState extends State<BuyCreditsView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: billingAppBar(context, 'Buy Credits'),
+      appBar: billingAppBar(context, 'Buy Leads'),
       body: PurchaseProgressOverlay(
         child: RefreshIndicator(
           onRefresh: () => controller.load(force: true),
@@ -59,7 +60,7 @@ class _BuyCreditsViewState extends State<BuyCreditsView> {
                   const CreditsBalanceCard(showBuyButton: false, compact: true),
                   SizedBox(height: 20.h),
                   Text(
-                    'Top up',
+                    'Extra leads',
                     style: billingText(
                       16,
                       weight: FontWeight.w800,
@@ -68,7 +69,9 @@ class _BuyCreditsViewState extends State<BuyCreditsView> {
                   ),
                   SizedBox(height: 4.h),
                   Text(
-                    'Top-up credits never expire and are used after your monthly credits.',
+                    BillingCopy.extraLeadsLine(
+                      credits.catalog.value?.plan.monthlyCredits ?? 500,
+                    ),
                     style: billingText(
                       12,
                       color: BillingColors.subtle,
@@ -84,7 +87,7 @@ class _BuyCreditsViewState extends State<BuyCreditsView> {
                   else if (packs.isEmpty)
                     Text(
                       iap.productsError.value ??
-                          "Top-ups aren't available right now. Please try again later.",
+                          "Extra leads aren't available right now. Please try again later.",
                       style: billingText(13, color: BillingColors.red),
                     )
                   else
@@ -125,7 +128,7 @@ class _UpgradeFirst extends StatelessWidget {
         ),
         SizedBox(height: 12.h),
         Text(
-          'Top-ups are available with Chesera Pro',
+          'Extra leads are available with Chesera Pro',
           textAlign: TextAlign.center,
           style: billingText(
             16,
@@ -135,7 +138,7 @@ class _UpgradeFirst extends StatelessWidget {
         ),
         SizedBox(height: 8.h),
         Text(
-          'Subscribe to get monthly credits and your own business number, then add more credits any time.',
+          'Subscribe to get leads every month and your own phone number, then add extra leads any time.',
           textAlign: TextAlign.center,
           style: billingText(13, height: 1.5),
         ),

@@ -9,19 +9,69 @@ void main() {
     final c = BillingCatalog.fromJson(billingFixtureData('catalog'));
     expect(c.billingAccountToken, '3f1c2a8e-7c1d-4b8e-9a51-0c2f5d7e9b10');
     expect(c.plan.name, 'Chesera Pro');
-    expect(c.plan.monthlyCredits, 1000);
+    expect(c.plan.monthlyCredits, 500);
     expect(c.plan.product.idFor('google'), 'chesera_pro_monthly');
     expect(c.plan.product.googleBasePlanId, 'monthly');
     expect(c.plan.setupFeeOn, isFalse);
     expect(c.plan.marketingBadge.visible, isTrue);
-    expect(c.creditPacks.map((p) => p.credits), [250, 1000, 5000]);
+    expect(c.creditPacks.map((p) => p.code), ['leads_100', 'leads_500', 'leads_1000']);
+    expect(c.creditPacks.map((p) => p.credits), [100, 500, 1000]);
     expect(c.creditPacks[1].badge, 'Popular');
     expect(c.creditPacks[0].badge, isNull);
-    expect(c.creditCosts.mmsOutbound, 3);
-    expect(c.rollover.months, 1);
+    expect(c.creditCosts.mmsOutbound, 0);
+    expect(c.rollover.enabled, isFalse);
     expect(c.trial.credits, 50);
     expect(c.topupsRequireActiveSubscription, isTrue);
     expect(c.legal.privacyUrl, 'https://trychesera.com/legal/privacy');
+  });
+
+  test('catalog parses the leads fields', () {
+    final c = BillingCatalog.fromJson(billingFixtureData('catalog'));
+    expect(c.unit, 'lead');
+    expect(c.leadDefinition, startsWith('A lead is one person who messages you.'));
+    expect(c.trial.enabled, isTrue);
+    expect(c.trial.days, 7);
+    expect(c.trial.includesNumber, isFalse);
+    expect(c.plan.product.googleTrialOfferId, 'free-trial-7d');
+    // Empty string → no offer.
+    expect(c.creditPacks.first.googleTrialOfferId, isNull);
+  });
+
+  test('catalog without the new keys still parses', () {
+    final json = billingFixtureData('catalog')
+      ..remove('unit')
+      ..remove('lead_definition')
+      ..['trial'] = {'enabled': true, 'credits': 50};
+    ((json['plan'] as Map)['product'] as Map).remove('google_trial_offer_id');
+    final c = BillingCatalog.fromJson(json);
+    expect(c.unit, 'lead');
+    expect(c.leadDefinition, isEmpty);
+    expect(c.trial.days, 0);
+    expect(c.trial.includesNumber, isFalse);
+    expect(c.plan.product.googleTrialOfferId, isNull);
+    final empty = BillingCatalog.fromJson(const {});
+    expect(empty.trial.enabled, isFalse);
+    expect(empty.creditPacks, isEmpty);
+  });
+
+  test('free-trial wallet parses trial, counted leads and subscription', () {
+    final w = WalletModel.fromJson(billingFixtureData('wallet_free_trial'));
+    expect(w.balance, 38);
+    expect(w.leadsCountedThisPeriod, 12);
+    expect(w.trial.active, isTrue);
+    expect(w.trial.endsAt!.toUtc(), DateTime.utc(2026, 12, 28, 10));
+    expect(w.subscription!.isTrial, isTrue);
+    expect(w.subscription!.trialEndsAt!.toUtc(), DateTime.utc(2026, 12, 28, 10));
+    expect(w.subscription!.isEntitled, isTrue);
+  });
+
+  test('wallet and subscription without the new keys', () {
+    final w = WalletModel.fromJson(billingFixtureData('wallet'));
+    expect(w.leadsCountedThisPeriod, isNull);
+    expect(w.trial.active, isFalse);
+    expect(w.trial.endsAt, isNull);
+    expect(w.subscription!.isTrial, isFalse);
+    expect(w.subscription!.trialEndsAt, isNull);
   });
 
   test('setup fee ON parses its product', () {

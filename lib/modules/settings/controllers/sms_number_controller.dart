@@ -7,6 +7,7 @@ import '../../../core/interfaces/i_business_repository.dart';
 import '../../../core/interfaces/i_settings_repository.dart';
 import '../../../core/services/credits_service.dart';
 import '../../../core/utils/snackbar_helper.dart';
+import '../../billing/widgets/billing_copy.dart';
 import '../../../data/models/settings_models.dart';
 
 class SmsNumberController extends GetxController {
@@ -21,8 +22,9 @@ class SmsNumberController extends GetxController {
 
   String get statusMessage {
     if (needsPlan) {
-      return 'Subscribe to Chesera Pro to get your own business number.';
+      return 'Subscribe to Chesera Pro to get your own phone number.';
     }
+    if (waitingForTrialEnd) return BillingCopy.numberAfterTrial;
     final message = number.value?.message ?? '';
     return isActive || message.isEmpty
         ? 'This is your dedicated Chesera SMS number. Share it to automatically capture leads.'
@@ -36,9 +38,17 @@ class SmsNumberController extends GetxController {
     return sub != null && !sub.isEntitled;
   }
 
+  /// In the free trial with no number yet: it's set up after the first
+  /// payment, so nothing can be activated now.
+  bool get waitingForTrialEnd {
+    if (isAssigned || !Get.isRegistered<CreditsService>()) return false;
+    return Get.find<CreditsService>().inFreeTrial;
+  }
+
   String get statusLabel {
     if (isActive) return 'Active';
     if (needsPlan) return 'Not active';
+    if (waitingForTrialEnd) return 'After free trial';
     switch (number.value?.status) {
       case 'assigned':
         return 'Assigned';
@@ -85,8 +95,9 @@ class SmsNumberController extends GetxController {
     try {
       await Get.find<IBusinessRepository>().syncSenderProfile();
     } on ApiException catch (e) {
-      // 403 setup_fee_required / subscription_required are shown by the
-      // billing section (refreshed in load()).
+      // 403 setup_fee_required / subscription_required /
+      // number_requires_paid_subscription are shown by the billing section
+      // (refreshed in load()).
       if (!e.isForbidden && !e.isNotFound) SnackbarHelper.showError(e.message);
     }
     await load();

@@ -28,6 +28,12 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Chesera uses the camera so you can take a profile or contact photo.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Chesera does not record audio. This permission is only requested if you record a video for a photo.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Chesera uses your photo library so you can choose a profile or contact photo.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

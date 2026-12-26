@@ -114,8 +114,9 @@ class MyPlanView extends StatelessWidget {
     final name = active
         ? (catalog?.plan.name ?? 'Chesera Pro')
         : (credits.isTrial ? 'Starter' : 'Free');
-    // Store-localized price (never the old record's `amount`).
-    final price = catalog == null
+    // Store-localized price (never the old record's `amount`), only for a plan
+    // the user has: under "Free" it would read as the price of the free plan.
+    final price = !active || catalog == null
         ? null
         : controller.iap.priceFor(catalog.plan.product);
     final end = DateFormatter.shortDate(

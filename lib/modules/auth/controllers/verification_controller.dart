@@ -9,32 +9,27 @@ import '../../../../core/interfaces/i_auth_repository.dart';
 import '../../../../core/services/session_service.dart';
 import '../../../../core/utils/snackbar_helper.dart';
 
-/// What the OTP screen is verifying. Registration verifies the phone by SMS;
-/// login verifies the registered email.
+/// What the OTP screen is verifying. The code always goes to the email.
 class VerificationArgs {
-  final String? phoneNumber;
-  final String? email;
+  final String email;
   final String? maskedEmail;
 
-  /// Registration form, resubmitted to resend the SMS code.
+  /// Registration form, resubmitted to resend the code. Null for login.
   final SignupRequest? signup;
 
-  const VerificationArgs.register({
-    required String this.phoneNumber,
-    this.signup,
-  }) : email = null,
-       maskedEmail = null;
+  VerificationArgs.register({
+    required SignupRequest this.signup,
+    this.maskedEmail,
+  }) : email = signup.email;
 
-  const VerificationArgs.login({required String this.email, this.maskedEmail})
-    : phoneNumber = null,
-      signup = null;
+  const VerificationArgs.login({required this.email, this.maskedEmail})
+    : signup = null;
 
-  bool get isLogin => email != null && email!.isNotEmpty;
+  bool get isLogin => signup == null;
 
   /// Where the code was sent, for display.
-  String get destination => isLogin
-      ? (maskedEmail?.isNotEmpty == true ? maskedEmail! : email!)
-      : (phoneNumber ?? '');
+  String get destination =>
+      maskedEmail?.isNotEmpty == true ? maskedEmail! : email;
 }
 
 class VerificationController extends GetxController {
@@ -67,7 +62,6 @@ class VerificationController extends GetxController {
 
   // ─── Observable State ─────────────────────────────────────────────────────
   final RxBool isLoading = false.obs;
-  final RxString phoneNumber = ''.obs;
   final RxString email = ''.obs;
   final RxBool isLogin = false.obs;
   SignupRequest? _signup;
@@ -115,29 +109,36 @@ class VerificationController extends GetxController {
 
   // ─── Public API ───────────────────────────────────────────────────────────
 
-  /// Configures the screen for registration (phone) or login (email).
+  /// Configures the screen for registration or login.
   void configure(VerificationArgs args) {
     isLogin.value = args.isLogin;
-    phoneNumber.value = args.isLogin ? '' : (args.phoneNumber ?? '');
-    email.value = args.isLogin ? args.email! : '';
+    email.value = args.email;
     _signup = args.signup;
   }
 
-  /// Handles single OTP field change — auto-moves focus
+  /// Handles single OTP field change: moves focus, and verifies once the last
+  /// missing digit is in.
   void onOtpChanged(String value, int index, BuildContext context) {
     _updateOtpValue(value, index);
+    if (value.isNotEmpty && fullOtp.length == 6) {
+      FocusScope.of(context).unfocus();
+      verifyCode(context);
+      return;
+    }
     if (value.isNotEmpty && index < 6) _focusNext(index);
     if (value.isEmpty && index > 1) _focusPrev(index);
   }
 
-  /// Pastes OTP from clipboard
-  Future<void> handlePasteFromClipboard() async {
+  /// Pastes OTP from clipboard and verifies it
+  Future<void> handlePasteFromClipboard(BuildContext context) async {
     try {
       final data = await Clipboard.getData(Clipboard.kTextPlain);
       final digits = (data?.text ?? '').replaceAll(RegExp(r'[^0-9]'), '');
       if (digits.length >= 6) {
         _fillAllOtpFields(digits.substring(0, 6));
-        otp6FocusNode.requestFocus();
+        if (!context.mounted) return;
+        FocusScope.of(context).unfocus();
+        await verifyCode(context);
       }
     } catch (_) {
       debugPrint('Failed to paste code');
@@ -155,12 +156,11 @@ class VerificationController extends GetxController {
 
     isLoading.value = true;
     try {
-      final result = isLogin.value
-          ? await _authRepository.verifyOtp(email: email.value, otp: otp)
-          : await _authRepository.verifyOtp(
-              phoneNumber: phoneNumber.value,
-              otp: otp,
-            );
+      final result = await _authRepository.verifyOtp(
+        email: email.value,
+        otp: otp,
+        isSignup: !isLogin.value,
+      );
       Get.find<SessionService>().setUser(result.user);
       if (context.mounted) {
         context.go(
@@ -171,6 +171,11 @@ class VerificationController extends GetxController {
       }
     } on ApiException catch (e) {
       SnackbarHelper.showError(e.message);
+      // A rejected code is useless: start over so the next one auto-submits.
+      if (e.statusCode == 400) {
+        _clearAllFields();
+        otp1FocusNode.requestFocus();
+      }
     } catch (e) {
       SnackbarHelper.showError('Verification failed. Please try again.');
     } finally {
@@ -184,26 +189,16 @@ class VerificationController extends GetxController {
 
     isLoading.value = true;
     try {
-      if (isLogin.value) {
+      final signup = _signup;
+      if (signup == null) {
         await _authRepository.sendLoginOtp(email.value);
       } else {
-        final signup = _signup;
-        if (signup == null) {
-          SnackbarHelper.showError(
-            'Please go back and submit your details again to get a new code.',
-          );
-          return;
-        }
         await _authRepository.signup(signup);
       }
       _clearAllFields();
       _startTimer();
       otp1FocusNode.requestFocus();
-      SnackbarHelper.showSuccess(
-        isLogin.value
-            ? 'A new code was sent to your email.'
-            : 'A new code was sent by SMS.',
-      );
+      SnackbarHelper.showSuccess('A new code was sent to your email.');
     } on ApiException catch (e) {
       SnackbarHelper.showError(e.message);
     } catch (e) {

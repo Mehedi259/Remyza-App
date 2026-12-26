@@ -89,15 +89,16 @@ class AppRouter {
           AuthBinding().dependencies();
           final extra = state.extra;
           final query = state.uri.queryParameters;
-          final args = extra is VerificationArgs
-              ? extra
-              : (query['email']?.isNotEmpty ?? false)
-              ? VerificationArgs.login(
-                  email: query['email']!,
-                  maskedEmail: query['masked'],
-                )
-              : VerificationArgs.register(phoneNumber: query['phone'] ?? '');
-          return VerificationView(args: args);
+          if (extra is VerificationArgs) return VerificationView(args: extra);
+          final email = query['email'] ?? '';
+          // Without an address there is no code to check, so start over.
+          if (email.isEmpty) return const LoginView();
+          return VerificationView(
+            args: VerificationArgs.login(
+              email: email,
+              maskedEmail: query['masked'],
+            ),
+          );
         },
       ),
       GoRoute(

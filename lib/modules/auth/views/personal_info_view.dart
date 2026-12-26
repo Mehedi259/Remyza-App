@@ -12,7 +12,7 @@ import '../../../core/utils/validators.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/setup_form.dart';
 import '../controllers/verification_controller.dart';
-import '../widgets/sms_consent.dart';
+import '../widgets/terms_consent.dart';
 
 class PersonalInfoView extends StatefulWidget {
   const PersonalInfoView({super.key});
@@ -52,11 +52,14 @@ class _PersonalInfoViewState extends State<PersonalInfoView> {
         country: _fields['country']!.text.trim(),
         countryCode: _dialCode,
       );
-      await Get.find<IAuthRepository>().signup(request);
+      final masked = await Get.find<IAuthRepository>().signup(request);
       if (mounted) {
         context.push(
           AppRoutes.verification,
-          extra: VerificationArgs.register(phoneNumber: phone, signup: request),
+          extra: VerificationArgs.register(
+            signup: request,
+            maskedEmail: masked,
+          ),
         );
       }
     } on ApiException catch (e) {
@@ -204,7 +207,7 @@ class _PersonalInfoViewState extends State<PersonalInfoView> {
                 ],
               ),
               SizedBox(height: 4.h),
-              SmsConsent(
+              TermsConsent(
                 value: _consent,
                 onChanged: (v) => setState(() => _consent = v),
               ),

@@ -18,9 +18,11 @@ import 'package:remyza/modules/auth/controllers/verification_controller.dart';
 import 'package:remyza/modules/messages/controllers/chat_controller.dart';
 import 'package:remyza/shared/widgets/app_button.dart';
 import 'package:remyza/shared/widgets/setup_form.dart';
+import 'package:remyza/core/interfaces/i_auth_repository.dart';
 import 'package:remyza/core/interfaces/i_business_repository.dart';
 
 import 'helpers/widget_test_helper.dart';
+import 'mocks/mock_auth_repository.dart';
 import 'mocks/mock_business_repository.dart';
 
 final _captureKey = GlobalKey();
@@ -72,6 +74,9 @@ Future<void> capture(WidgetTester tester, String name) async {
     image.dispose();
   });
 }
+
+MockAuthRepository authMock() =>
+    Get.find<IAuthRepository>() as MockAuthRepository;
 
 Future<void> tapVisible(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -148,21 +153,106 @@ void main() {
       final verification = Get.find<VerificationController>();
       expect(verification.isLogin.value, isTrue);
       expect(verification.email.value, 'john@example.com');
-      expect(verification.phoneNumber.value, isEmpty);
       expect(find.text('Check your Email'), findsOneWidget);
       expect(find.textContaining('jo***@example.com'), findsOneWidget);
       await capture(tester, 'verification');
       for (var i = 0; i < 6; i++) {
         await tester.enterText(find.byType(TextFormField).at(i), '${i + 1}');
       }
-      await tester.tap(find.text('Verify'));
+      // The sixth digit submits on its own.
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
       expect(find.text('Business Information'), findsOneWidget);
       expect(find.text('STEP 1 OF 4'), findsOneWidget);
+      expect(authMock().verifications.single, (
+        email: 'john@example.com',
+        otp: '123456',
+        isSignup: false,
+      ));
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('signup verifies the email and never mentions SMS', (
+    tester,
+  ) async {
+    await openApp(tester, AppRoutes.personalInfo, loggedIn: false);
+    expect(find.textContaining('SMS', findRichText: true), findsNothing);
+    for (final (label, value) in [
+      ('First Name', 'John'),
+      ('Last Name', 'Smith'),
+      ('Email', 'john@example.com'),
+      ('Phone Number', '5551234567'),
+      ('City', 'Austin'),
+      ('Country', 'United States'),
+    ]) {
+      tester
+              .widgetList<SetupField>(find.byType(SetupField))
+              .firstWhere((field) => field.label == label)
+              .controller
+              .text =
+          value;
+    }
+    await tapVisible(tester, find.byType(Checkbox));
+    await tapVisible(tester, find.text('Next  →'));
+    expect(find.text('Verify your Email'), findsOneWidget);
+    expect(find.textContaining('jo***@example.com'), findsOneWidget);
+    expect(find.textContaining('SMS'), findsNothing);
+    for (var i = 0; i < 6; i++) {
+      await tester.enterText(find.byType(TextFormField).at(i), '${i + 1}');
+    }
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Business Information'), findsOneWidget);
+    expect(authMock().verifications.single.isSignup, isTrue);
+  });
+
+  testWidgets('verify button stays above the keypad, which closes on tap', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      '${AppRoutes.verification}?email=john@example.com',
+      size: const Size(375, 667),
+      loggedIn: false,
+    );
+    await tester.tap(find.byType(TextFormField).first);
+    await tester.pump();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 291);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomRight(find.byType(AppButton)).dy,
+      lessThanOrEqualTo(667 - 291),
+    );
+    expect(tester.takeException(), isNull);
+    await capture(tester, 'verification-keypad');
+
+    final focus = Get.find<VerificationController>().otp1FocusNode;
+    expect(focus.hasFocus, isTrue);
+    await tester.tap(find.text('Check your Email'));
+    await tester.pump();
+    expect(focus.hasFocus, isFalse);
+  });
+
+  testWidgets('a rejected code clears the fields for another try', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      '${AppRoutes.verification}?email=john@example.com',
+      loggedIn: false,
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.enterText(find.byType(TextFormField).at(i), '0');
+    }
+    await tester.pump(const Duration(seconds: 1));
+    final controller = Get.find<VerificationController>();
+    expect(controller.fullOtp, isEmpty);
+    expect(controller.otp1FocusNode.hasFocus, isTrue);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
 
   testWidgets('business setup validates, retains prior steps, and opens help', (
     tester,

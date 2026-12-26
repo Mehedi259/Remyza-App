@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/constants/app_colors.dart';
 
-class SmsConsent extends StatelessWidget {
-  const SmsConsent({super.key, required this.value, required this.onChanged});
+class TermsConsent extends StatelessWidget {
+  const TermsConsent({super.key, required this.value, required this.onChanged});
   final bool value;
   final ValueChanged<bool> onChanged;
   @override
@@ -29,7 +29,7 @@ class SmsConsent extends StatelessWidget {
             children: [
               const TextSpan(
                 text:
-                    'By continuing, you agree to receive SMS/RCS messages from Chesera for account verification and login security. Msg and data rates may apply. Msg frequency varies. Reply HELP for help or STOP to opt out. View our ',
+                    "We'll email you a 6 digit code to verify your account. By continuing, you agree to our ",
               ),
               WidgetSpan(
                 child: InkWell(

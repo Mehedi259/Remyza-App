@@ -12,8 +12,13 @@ class AuthRepositoryImpl implements IAuthRepository {
   AuthRepositoryImpl(this._api, this._storage);
 
   @override
-  Future<void> signup(SignupRequest request) async {
-    await _api.post(ApiEndpoints.signup, auth: false, body: request.toJson());
+  Future<String> signup(SignupRequest request) async {
+    final body = await _api.post(
+      ApiEndpoints.signup,
+      auth: false,
+      body: request.toJson(),
+    );
+    return _maskedEmail(body, request.email);
   }
 
   @override
@@ -23,6 +28,10 @@ class AuthRepositoryImpl implements IAuthRepository {
       auth: false,
       body: {'email': email},
     );
+    return _maskedEmail(body, email);
+  }
+
+  String _maskedEmail(dynamic body, String email) {
     final data = ApiClient.unwrap(body);
     final masked = data is Map ? data['email']?.toString() : null;
     return (masked == null || masked.isEmpty) ? email : masked;
@@ -30,21 +39,17 @@ class AuthRepositoryImpl implements IAuthRepository {
 
   @override
   Future<AuthResult> verifyOtp({
-    String? phoneNumber,
-    String? email,
+    required String email,
     required String otp,
+    bool isSignup = false,
   }) async {
-    final hasPhone = phoneNumber != null && phoneNumber.isNotEmpty;
-    final hasEmail = email != null && email.isNotEmpty;
-    if (hasPhone == hasEmail) {
-      throw ArgumentError('Provide exactly one of phoneNumber or email.');
-    }
     final body = await _api.post(
       ApiEndpoints.verifyOtp,
       auth: false,
       body: {
-        if (hasPhone) 'phone_number': phoneNumber else 'email': email,
+        'email': email,
         'otp': otp,
+        'purpose': isSignup ? 'REGISTER' : 'LOGIN',
       },
     );
     final data = Map<String, dynamic>.from(ApiClient.unwrap(body) as Map);

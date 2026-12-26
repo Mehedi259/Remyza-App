@@ -8,7 +8,7 @@ class AuthResult {
 }
 
 /// Registration form payload. Kept as an object so the OTP screen can resubmit
-/// it to resend the SMS code (the backend has no separate registration resend).
+/// it to resend the email code (the backend has no separate registration resend).
 class SignupRequest {
   final String fullName;
   final String email;
@@ -32,25 +32,27 @@ class SignupRequest {
     'phone_number': phoneNumber,
     'city': city,
     'country': country,
+    'verification_channel': 'email',
     if (countryCode.isNotEmpty) 'country_code': countryCode,
   };
 }
 
 abstract class IAuthRepository {
-  /// Registers (or updates an unverified) client and sends a REGISTER OTP by
-  /// SMS. Calling it again with the same phone resends the code.
-  Future<void> signup(SignupRequest request);
+  /// Registers (or updates an unverified) client and emails a REGISTER OTP.
+  /// Calling it again with the same details resends the code. Returns the
+  /// masked email for display only.
+  Future<String> signup(SignupRequest request);
 
   /// Sends a LOGIN OTP to the account's registered email. Also used for
   /// "resend code". Returns the masked email for display only.
   Future<String> sendLoginOtp(String email);
 
-  /// Verifies the OTP and stores the JWT pair. Pass exactly one identifier:
-  /// [phoneNumber] for registration, [email] for login.
+  /// Verifies the emailed OTP and stores the JWT pair. [isSignup] tells the
+  /// backend whether the code belongs to a registration or a login.
   Future<AuthResult> verifyOtp({
-    String? phoneNumber,
-    String? email,
+    required String email,
     required String otp,
+    bool isSignup = false,
   });
 
   /// The backend has no logout endpoint; this clears local tokens.

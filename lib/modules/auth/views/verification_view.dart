@@ -189,113 +189,94 @@ class _OtpFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Stack(
       children: [
-        _buildOtpField(
-          controller.otp1Controller,
-          controller.otp1FocusNode,
-          1,
-          controller.otp1,
-          controller,
-          context,
+        ExcludeSemantics(
+          child: ListenableBuilder(
+            listenable: Listenable.merge([
+              controller.codeController,
+              controller.codeFocusNode,
+            ]),
+            builder: (context, _) {
+              final code = controller.codeController.text;
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (var i = 0; i < VerificationController.codeLength; i++)
+                    _CodeBox(
+                      digit: i < code.length ? code[i] : '',
+                      isActive:
+                          controller.codeFocusNode.hasFocus && i == code.length,
+                    ),
+                ],
+              );
+            },
+          ),
         ),
-        _buildOtpField(
-          controller.otp2Controller,
-          controller.otp2FocusNode,
-          2,
-          controller.otp2,
-          controller,
-          context,
-        ),
-        _buildOtpField(
-          controller.otp3Controller,
-          controller.otp3FocusNode,
-          3,
-          controller.otp3,
-          controller,
-          context,
-        ),
-        _buildOtpField(
-          controller.otp4Controller,
-          controller.otp4FocusNode,
-          4,
-          controller.otp4,
-          controller,
-          context,
-        ),
-        _buildOtpField(
-          controller.otp5Controller,
-          controller.otp5FocusNode,
-          5,
-          controller.otp5,
-          controller,
-          context,
-        ),
-        _buildOtpField(
-          controller.otp6Controller,
-          controller.otp6FocusNode,
-          6,
-          controller.otp6,
-          controller,
-          context,
+        // The real input: invisible, and on top of the boxes to take the taps.
+        Positioned.fill(
+          child: Semantics(
+            label: 'Verification code',
+            child: TextFormField(
+              controller: controller.codeController,
+              focusNode: controller.codeFocusNode,
+              keyboardType: TextInputType.number,
+              autofillHints: const [AutofillHints.oneTimeCode],
+              showCursor: false,
+              enableInteractiveSelection: false,
+              expands: true,
+              maxLines: null,
+              style: const TextStyle(color: Colors.transparent, fontSize: 1),
+              decoration: const InputDecoration(
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(
+                  VerificationController.codeLength,
+                ),
+              ],
+              onChanged: (value) => controller.onCodeChanged(value, context),
+            ),
+          ),
         ),
       ],
     );
   }
+}
 
-  Widget _buildOtpField(
-    TextEditingController textController,
-    FocusNode focusNode,
-    int index,
-    RxString observableValue,
-    VerificationController otpController,
-    BuildContext context,
-  ) {
-    return Obx(() {
-      final hasInput = observableValue.value.isNotEmpty;
+class _CodeBox extends StatelessWidget {
+  final String digit;
+  final bool isActive;
 
-      return Container(
-        width: 48.w,
-        height: 56.h,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12.r),
-          border: Border.all(
-            color: hasInput ? AppColors.primary : const Color(0xFFE5E7EB),
-            width: hasInput ? 1.5 : 1,
-          ),
+  const _CodeBox({required this.digit, required this.isActive});
+
+  @override
+  Widget build(BuildContext context) {
+    final highlighted = digit.isNotEmpty || isActive;
+    return Container(
+      width: 48.w,
+      height: 56.h,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(
+          color: highlighted ? AppColors.primary : const Color(0xFFE5E7EB),
+          width: highlighted ? 1.5 : 1,
         ),
-        child: Center(
-          child: TextFormField(
-            controller: textController,
-            focusNode: focusNode,
-            textAlign: TextAlign.center,
-            keyboardType: TextInputType.number,
-            autofillHints: const [AutofillHints.oneTimeCode],
-            style: TextStyle(
-              fontSize: 20.sp,
-              fontFamily: 'Inter',
-              fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
-            ),
-            decoration: const InputDecoration(
-              counterText: '',
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              isDense: true,
-              contentPadding: EdgeInsets.zero,
-            ),
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(6),
-            ],
-            onChanged: (value) =>
-                otpController.onOtpChanged(value, index, context),
-          ),
+      ),
+      child: Text(
+        digit,
+        style: TextStyle(
+          fontSize: 20.sp,
+          fontFamily: 'Inter',
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
         ),
-      );
-    });
+      ),
+    );
   }
 }

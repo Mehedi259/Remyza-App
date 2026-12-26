@@ -156,9 +156,7 @@ void main() {
       expect(find.text('Check your Email'), findsOneWidget);
       expect(find.textContaining('jo***@example.com'), findsOneWidget);
       await capture(tester, 'verification');
-      for (var i = 0; i < 6; i++) {
-        await tester.enterText(find.byType(TextFormField).at(i), '${i + 1}');
-      }
+      await tester.enterText(find.byType(TextFormField), '123456');
       // The sixth digit submits on its own.
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
@@ -198,9 +196,7 @@ void main() {
     expect(find.text('Verify your Email'), findsOneWidget);
     expect(find.textContaining('jo***@example.com'), findsOneWidget);
     expect(find.textContaining('SMS'), findsNothing);
-    for (var i = 0; i < 6; i++) {
-      await tester.enterText(find.byType(TextFormField).at(i), '${i + 1}');
-    }
+    await tester.enterText(find.byType(TextFormField), '123456');
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     expect(find.text('Business Information'), findsOneWidget);
@@ -228,14 +224,14 @@ void main() {
     expect(tester.takeException(), isNull);
     await capture(tester, 'verification-keypad');
 
-    final focus = Get.find<VerificationController>().otp1FocusNode;
+    final focus = Get.find<VerificationController>().codeFocusNode;
     expect(focus.hasFocus, isTrue);
     await tester.tap(find.text('Check your Email'));
     await tester.pump();
     expect(focus.hasFocus, isFalse);
   });
 
-  testWidgets('digits that land in one field fill the rest and submit', (
+  testWidgets('typed digits fill the boxes and only the sixth one submits', (
     tester,
   ) async {
     await openApp(
@@ -243,14 +239,18 @@ void main() {
       '${AppRoutes.verification}?email=john@example.com',
       loggedIn: false,
     );
-    final controller = Get.find<VerificationController>();
-    await tester.enterText(find.byType(TextFormField).first, '44');
-    await tester.pump();
-    expect(controller.otp1Controller.text, '4');
-    expect(controller.fullOtp, '44');
-    expect(controller.otp3FocusNode.hasFocus, isTrue);
+    for (var i = 1; i <= 5; i++) {
+      await tester.enterText(
+        find.byType(TextFormField),
+        '443098'.substring(0, i),
+      );
+      await tester.pump();
+    }
+    expect(find.text('4'), findsNWidgets(2));
+    expect(find.text('9'), findsOneWidget);
+    expect(authMock().verifications, isEmpty);
 
-    await tester.enterText(find.byType(TextFormField).at(2), '443098');
+    await tester.enterText(find.byType(TextFormField), '443098');
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
     expect(authMock().verifications.single.otp, '443098');
@@ -265,13 +265,11 @@ void main() {
       '${AppRoutes.verification}?email=john@example.com',
       loggedIn: false,
     );
-    for (var i = 0; i < 6; i++) {
-      await tester.enterText(find.byType(TextFormField).at(i), '0');
-    }
+    await tester.enterText(find.byType(TextFormField), '000000');
     await tester.pump(const Duration(seconds: 1));
     final controller = Get.find<VerificationController>();
-    expect(controller.fullOtp, isEmpty);
-    expect(controller.otp1FocusNode.hasFocus, isTrue);
+    expect(controller.code.value, isEmpty);
+    expect(controller.codeFocusNode.hasFocus, isTrue);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
   });

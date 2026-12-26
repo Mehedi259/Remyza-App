@@ -119,7 +119,12 @@ class VerificationController extends GetxController {
   /// Handles single OTP field change: moves focus, and verifies once the last
   /// missing digit is in.
   void onOtpChanged(String value, int index, BuildContext context) {
-    _updateOtpValue(value, index);
+    // Fast typing, paste and iOS autofill can put several digits in one field.
+    if (value.length > 1) {
+      index = _spreadDigits(value, index);
+    } else {
+      _updateOtpValue(value, index);
+    }
     if (value.isNotEmpty && fullOtp.length == 6) {
       FocusScope.of(context).unfocus();
       verifyCode(context);
@@ -135,7 +140,7 @@ class VerificationController extends GetxController {
       final data = await Clipboard.getData(Clipboard.kTextPlain);
       final digits = (data?.text ?? '').replaceAll(RegExp(r'[^0-9]'), '');
       if (digits.length >= 6) {
-        _fillAllOtpFields(digits.substring(0, 6));
+        _spreadDigits(digits.substring(0, 6), 1);
         if (!context.mounted) return;
         FocusScope.of(context).unfocus();
         await verifyCode(context);
@@ -273,31 +278,30 @@ class VerificationController extends GetxController {
     }
   }
 
-  void _fillAllOtpFields(String digits) {
-    final controllers = [
-      otp1Controller,
-      otp2Controller,
-      otp3Controller,
-      otp4Controller,
-      otp5Controller,
-      otp6Controller,
-    ];
-    final observables = [otp1, otp2, otp3, otp4, otp5, otp6];
-    for (int i = 0; i < 6; i++) {
-      controllers[i].text = digits[i];
-      observables[i].value = digits[i];
+  /// Writes [digits] into the fields from [index] on (a whole code always
+  /// starts at the first field) and returns the last field written.
+  int _spreadDigits(String digits, int index) {
+    final start = digits.length >= 6 ? 1 : index;
+    var last = start;
+    for (var i = 0; i < digits.length && start + i <= 6; i++) {
+      last = start + i;
+      _otpControllers[last - 1].text = digits[i];
+      _updateOtpValue(digits[i], last);
     }
+    return last;
   }
 
+  List<TextEditingController> get _otpControllers => [
+    otp1Controller,
+    otp2Controller,
+    otp3Controller,
+    otp4Controller,
+    otp5Controller,
+    otp6Controller,
+  ];
+
   void _clearAllFields() {
-    for (final c in [
-      otp1Controller,
-      otp2Controller,
-      otp3Controller,
-      otp4Controller,
-      otp5Controller,
-      otp6Controller,
-    ]) {
+    for (final c in _otpControllers) {
       c.clear();
     }
     for (final o in [otp1, otp2, otp3, otp4, otp5, otp6]) {

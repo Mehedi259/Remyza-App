@@ -235,6 +235,28 @@ void main() {
     expect(focus.hasFocus, isFalse);
   });
 
+  testWidgets('digits that land in one field fill the rest and submit', (
+    tester,
+  ) async {
+    await openApp(
+      tester,
+      '${AppRoutes.verification}?email=john@example.com',
+      loggedIn: false,
+    );
+    final controller = Get.find<VerificationController>();
+    await tester.enterText(find.byType(TextFormField).first, '44');
+    await tester.pump();
+    expect(controller.otp1Controller.text, '4');
+    expect(controller.fullOtp, '44');
+    expect(controller.otp3FocusNode.hasFocus, isTrue);
+
+    await tester.enterText(find.byType(TextFormField).at(2), '443098');
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(authMock().verifications.single.otp, '443098');
+    expect(find.text('Business Information'), findsOneWidget);
+  });
+
   testWidgets('a rejected code clears the fields for another try', (
     tester,
   ) async {

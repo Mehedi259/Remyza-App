@@ -272,6 +272,7 @@ class _OtpFields extends StatelessWidget {
             focusNode: focusNode,
             textAlign: TextAlign.center,
             keyboardType: TextInputType.number,
+            autofillHints: const [AutofillHints.oneTimeCode],
             style: TextStyle(
               fontSize: 20.sp,
               fontFamily: 'Inter',
@@ -288,13 +289,10 @@ class _OtpFields extends StatelessWidget {
             ),
             inputFormatters: [
               FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(1),
+              LengthLimitingTextInputFormatter(6),
             ],
-            onChanged: (value) {
-              if (value.length <= 1) {
-                otpController.onOtpChanged(value, index, context);
-              }
-            },
+            onChanged: (value) =>
+                otpController.onOtpChanged(value, index, context),
           ),
         ),
       );
